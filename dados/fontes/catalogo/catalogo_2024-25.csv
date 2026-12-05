@@ -1,0 +1,161 @@
+sku,clube,equipamento,modalidade,tamanho,preco_recomendado
+FCL-25-P-NEU-S,FC Lagares,Principal,neutra,Small,90.0
+FCL-25-P-PRE-07-S,FC Lagares,Principal,pre-estampada,Small,105.0
+FCL-25-P-PRE-05-S,FC Lagares,Principal,pre-estampada,Small,105.0
+FCL-25-P-NEU-M,FC Lagares,Principal,neutra,Medium,90.0
+FCL-25-P-PRE-07-M,FC Lagares,Principal,pre-estampada,Medium,105.0
+FCL-25-P-PRE-05-M,FC Lagares,Principal,pre-estampada,Medium,105.0
+FCL-25-P-NEU-L,FC Lagares,Principal,neutra,Large,90.0
+FCL-25-P-PRE-07-L,FC Lagares,Principal,pre-estampada,Large,105.0
+FCL-25-P-PRE-05-L,FC Lagares,Principal,pre-estampada,Large,105.0
+FCL-25-P-NEU-XL,FC Lagares,Principal,neutra,Extra Large,90.0
+FCL-25-P-PRE-07-XL,FC Lagares,Principal,pre-estampada,Extra Large,105.0
+FCL-25-P-PRE-05-XL,FC Lagares,Principal,pre-estampada,Extra Large,105.0
+FCL-25-A-NEU-S,FC Lagares,Alternativo,neutra,Small,90.0
+FCL-25-A-PRE-07-S,FC Lagares,Alternativo,pre-estampada,Small,105.0
+FCL-25-A-PRE-05-S,FC Lagares,Alternativo,pre-estampada,Small,105.0
+FCL-25-A-NEU-M,FC Lagares,Alternativo,neutra,Medium,90.0
+FCL-25-A-PRE-07-M,FC Lagares,Alternativo,pre-estampada,Medium,105.0
+FCL-25-A-PRE-05-M,FC Lagares,Alternativo,pre-estampada,Medium,105.0
+FCL-25-A-NEU-L,FC Lagares,Alternativo,neutra,Large,90.0
+FCL-25-A-PRE-07-L,FC Lagares,Alternativo,pre-estampada,Large,105.0
+FCL-25-A-PRE-05-L,FC Lagares,Alternativo,pre-estampada,Large,105.0
+FCL-25-A-NEU-XL,FC Lagares,Alternativo,neutra,Extra Large,90.0
+FCL-25-A-PRE-07-XL,FC Lagares,Alternativo,pre-estampada,Extra Large,105.0
+FCL-25-A-PRE-05-XL,FC Lagares,Alternativo,pre-estampada,Extra Large,105.0
+MAX-25-P-NEU-S,Maximinense,Principal,neutra,Small,90.0
+MAX-25-P-PRE-10-S,Maximinense,Principal,pre-estampada,Small,105.0
+MAX-25-P-PRE-21-S,Maximinense,Principal,pre-estampada,Small,105.0
+MAX-25-P-PRE-02-S,Maximinense,Principal,pre-estampada,Small,105.0
+MAX-25-P-PRE-08-S,Maximinense,Principal,pre-estampada,Small,105.0
+MAX-25-P-NEU-M,Maximinense,Principal,neutra,Medium,90.0
+MAX-25-P-PRE-10-M,Maximinense,Principal,pre-estampada,Medium,105.0
+MAX-25-P-PRE-21-M,Maximinense,Principal,pre-estampada,Medium,105.0
+MAX-25-P-PRE-02-M,Maximinense,Principal,pre-estampada,Medium,105.0
+MAX-25-P-PRE-08-M,Maximinense,Principal,pre-estampada,Medium,105.0
+MAX-25-P-NEU-L,Maximinense,Principal,neutra,Large,90.0
+MAX-25-P-PRE-10-L,Maximinense,Principal,pre-estampada,Large,105.0
+MAX-25-P-PRE-21-L,Maximinense,Principal,pre-estampada,Large,105.0
+MAX-25-P-PRE-02-L,Maximinense,Principal,pre-estampada,Large,105.0
+MAX-25-P-PRE-08-L,Maximinense,Principal,pre-estampada,Large,105.0
+MAX-25-P-NEU-XL,Maximinense,Principal,neutra,Extra Large,90.0
+MAX-25-P-PRE-10-XL,Maximinense,Principal,pre-estampada,Extra Large,105.0
+MAX-25-P-PRE-21-XL,Maximinense,Principal,pre-estampada,Extra Large,105.0
+MAX-25-P-PRE-02-XL,Maximinense,Principal,pre-estampada,Extra Large,105.0
+MAX-25-P-PRE-08-XL,Maximinense,Principal,pre-estampada,Extra Large,105.0
+MAX-25-A-NEU-S,Maximinense,Alternativo,neutra,Small,90.0
+MAX-25-A-PRE-10-S,Maximinense,Alternativo,pre-estampada,Small,105.0
+MAX-25-A-PRE-21-S,Maximinense,Alternativo,pre-estampada,Small,105.0
+MAX-25-A-PRE-02-S,Maximinense,Alternativo,pre-estampada,Small,105.0
+MAX-25-A-PRE-08-S,Maximinense,Alternativo,pre-estampada,Small,105.0
+MAX-25-A-NEU-M,Maximinense,Alternativo,neutra,Medium,90.0
+MAX-25-A-PRE-10-M,Maximinense,Alternativo,pre-estampada,Medium,105.0
+MAX-25-A-PRE-21-M,Maximinense,Alternativo,pre-estampada,Medium,105.0
+MAX-25-A-PRE-02-M,Maximinense,Alternativo,pre-estampada,Medium,105.0
+MAX-25-A-PRE-08-M,Maximinense,Alternativo,pre-estampada,Medium,105.0
+MAX-25-A-NEU-L,Maximinense,Alternativo,neutra,Large,90.0
+MAX-25-A-PRE-10-L,Maximinense,Alternativo,pre-estampada,Large,105.0
+MAX-25-A-PRE-21-L,Maximinense,Alternativo,pre-estampada,Large,105.0
+MAX-25-A-PRE-02-L,Maximinense,Alternativo,pre-estampada,Large,105.0
+MAX-25-A-PRE-08-L,Maximinense,Alternativo,pre-estampada,Large,105.0
+MAX-25-A-NEU-XL,Maximinense,Alternativo,neutra,Extra Large,90.0
+MAX-25-A-PRE-10-XL,Maximinense,Alternativo,pre-estampada,Extra Large,105.0
+MAX-25-A-PRE-21-XL,Maximinense,Alternativo,pre-estampada,Extra Large,105.0
+MAX-25-A-PRE-02-XL,Maximinense,Alternativo,pre-estampada,Extra Large,105.0
+MAX-25-A-PRE-08-XL,Maximinense,Alternativo,pre-estampada,Extra Large,105.0
+GDF-25-P-NEU-S,GD Figueiredo,Principal,neutra,Small,90.0
+GDF-25-P-PRE-25-S,GD Figueiredo,Principal,pre-estampada,Small,105.0
+GDF-25-P-PRE-18-S,GD Figueiredo,Principal,pre-estampada,Small,105.0
+GDF-25-P-PRE-30-S,GD Figueiredo,Principal,pre-estampada,Small,105.0
+GDF-25-P-NEU-M,GD Figueiredo,Principal,neutra,Medium,90.0
+GDF-25-P-PRE-25-M,GD Figueiredo,Principal,pre-estampada,Medium,105.0
+GDF-25-P-PRE-18-M,GD Figueiredo,Principal,pre-estampada,Medium,105.0
+GDF-25-P-PRE-30-M,GD Figueiredo,Principal,pre-estampada,Medium,105.0
+GDF-25-P-NEU-L,GD Figueiredo,Principal,neutra,Large,90.0
+GDF-25-P-PRE-25-L,GD Figueiredo,Principal,pre-estampada,Large,105.0
+GDF-25-P-PRE-18-L,GD Figueiredo,Principal,pre-estampada,Large,105.0
+GDF-25-P-PRE-30-L,GD Figueiredo,Principal,pre-estampada,Large,105.0
+GDF-25-P-NEU-XL,GD Figueiredo,Principal,neutra,Extra Large,90.0
+GDF-25-P-PRE-25-XL,GD Figueiredo,Principal,pre-estampada,Extra Large,105.0
+GDF-25-P-PRE-18-XL,GD Figueiredo,Principal,pre-estampada,Extra Large,105.0
+GDF-25-P-PRE-30-XL,GD Figueiredo,Principal,pre-estampada,Extra Large,105.0
+GDF-25-A-NEU-S,GD Figueiredo,Alternativo,neutra,Small,90.0
+GDF-25-A-PRE-25-S,GD Figueiredo,Alternativo,pre-estampada,Small,105.0
+GDF-25-A-PRE-18-S,GD Figueiredo,Alternativo,pre-estampada,Small,105.0
+GDF-25-A-PRE-30-S,GD Figueiredo,Alternativo,pre-estampada,Small,105.0
+GDF-25-A-NEU-M,GD Figueiredo,Alternativo,neutra,Medium,90.0
+GDF-25-A-PRE-25-M,GD Figueiredo,Alternativo,pre-estampada,Medium,105.0
+GDF-25-A-PRE-18-M,GD Figueiredo,Alternativo,pre-estampada,Medium,105.0
+GDF-25-A-PRE-30-M,GD Figueiredo,Alternativo,pre-estampada,Medium,105.0
+GDF-25-A-NEU-L,GD Figueiredo,Alternativo,neutra,Large,90.0
+GDF-25-A-PRE-25-L,GD Figueiredo,Alternativo,pre-estampada,Large,105.0
+GDF-25-A-PRE-18-L,GD Figueiredo,Alternativo,pre-estampada,Large,105.0
+GDF-25-A-PRE-30-L,GD Figueiredo,Alternativo,pre-estampada,Large,105.0
+GDF-25-A-NEU-XL,GD Figueiredo,Alternativo,neutra,Extra Large,90.0
+GDF-25-A-PRE-25-XL,GD Figueiredo,Alternativo,pre-estampada,Extra Large,105.0
+GDF-25-A-PRE-18-XL,GD Figueiredo,Alternativo,pre-estampada,Extra Large,105.0
+GDF-25-A-PRE-30-XL,GD Figueiredo,Alternativo,pre-estampada,Extra Large,105.0
+EMI-25-P-NEU-S,Emilianos FC,Principal,neutra,Small,90.0
+EMI-25-P-PRE-09-S,Emilianos FC,Principal,pre-estampada,Small,105.0
+EMI-25-P-PRE-47-S,Emilianos FC,Principal,pre-estampada,Small,105.0
+EMI-25-P-PRE-16-S,Emilianos FC,Principal,pre-estampada,Small,105.0
+EMI-25-P-NEU-M,Emilianos FC,Principal,neutra,Medium,90.0
+EMI-25-P-PRE-09-M,Emilianos FC,Principal,pre-estampada,Medium,105.0
+EMI-25-P-PRE-47-M,Emilianos FC,Principal,pre-estampada,Medium,105.0
+EMI-25-P-PRE-16-M,Emilianos FC,Principal,pre-estampada,Medium,105.0
+EMI-25-P-NEU-L,Emilianos FC,Principal,neutra,Large,90.0
+EMI-25-P-PRE-09-L,Emilianos FC,Principal,pre-estampada,Large,105.0
+EMI-25-P-PRE-47-L,Emilianos FC,Principal,pre-estampada,Large,105.0
+EMI-25-P-PRE-16-L,Emilianos FC,Principal,pre-estampada,Large,105.0
+EMI-25-P-NEU-XL,Emilianos FC,Principal,neutra,Extra Large,90.0
+EMI-25-P-PRE-09-XL,Emilianos FC,Principal,pre-estampada,Extra Large,105.0
+EMI-25-P-PRE-47-XL,Emilianos FC,Principal,pre-estampada,Extra Large,105.0
+EMI-25-P-PRE-16-XL,Emilianos FC,Principal,pre-estampada,Extra Large,105.0
+EMI-25-A-NEU-S,Emilianos FC,Alternativo,neutra,Small,90.0
+EMI-25-A-PRE-09-S,Emilianos FC,Alternativo,pre-estampada,Small,105.0
+EMI-25-A-PRE-47-S,Emilianos FC,Alternativo,pre-estampada,Small,105.0
+EMI-25-A-PRE-16-S,Emilianos FC,Alternativo,pre-estampada,Small,105.0
+EMI-25-A-NEU-M,Emilianos FC,Alternativo,neutra,Medium,90.0
+EMI-25-A-PRE-09-M,Emilianos FC,Alternativo,pre-estampada,Medium,105.0
+EMI-25-A-PRE-47-M,Emilianos FC,Alternativo,pre-estampada,Medium,105.0
+EMI-25-A-PRE-16-M,Emilianos FC,Alternativo,pre-estampada,Medium,105.0
+EMI-25-A-NEU-L,Emilianos FC,Alternativo,neutra,Large,90.0
+EMI-25-A-PRE-09-L,Emilianos FC,Alternativo,pre-estampada,Large,105.0
+EMI-25-A-PRE-47-L,Emilianos FC,Alternativo,pre-estampada,Large,105.0
+EMI-25-A-PRE-16-L,Emilianos FC,Alternativo,pre-estampada,Large,105.0
+EMI-25-A-NEU-XL,Emilianos FC,Alternativo,neutra,Extra Large,90.0
+EMI-25-A-PRE-09-XL,Emilianos FC,Alternativo,pre-estampada,Extra Large,105.0
+EMI-25-A-PRE-47-XL,Emilianos FC,Alternativo,pre-estampada,Extra Large,105.0
+EMI-25-A-PRE-16-XL,Emilianos FC,Alternativo,pre-estampada,Extra Large,105.0
+PDA-25-P-NEU-S,GD Porto D'Ave,Principal,neutra,Small,90.0
+PDA-25-P-PRE-74-S,GD Porto D'Ave,Principal,pre-estampada,Small,105.0
+PDA-25-P-PRE-99-S,GD Porto D'Ave,Principal,pre-estampada,Small,105.0
+PDA-25-P-PRE-12-S,GD Porto D'Ave,Principal,pre-estampada,Small,105.0
+PDA-25-P-NEU-M,GD Porto D'Ave,Principal,neutra,Medium,90.0
+PDA-25-P-PRE-74-M,GD Porto D'Ave,Principal,pre-estampada,Medium,105.0
+PDA-25-P-PRE-99-M,GD Porto D'Ave,Principal,pre-estampada,Medium,105.0
+PDA-25-P-PRE-12-M,GD Porto D'Ave,Principal,pre-estampada,Medium,105.0
+PDA-25-P-NEU-L,GD Porto D'Ave,Principal,neutra,Large,90.0
+PDA-25-P-PRE-74-L,GD Porto D'Ave,Principal,pre-estampada,Large,105.0
+PDA-25-P-PRE-99-L,GD Porto D'Ave,Principal,pre-estampada,Large,105.0
+PDA-25-P-PRE-12-L,GD Porto D'Ave,Principal,pre-estampada,Large,105.0
+PDA-25-P-NEU-XL,GD Porto D'Ave,Principal,neutra,Extra Large,90.0
+PDA-25-P-PRE-74-XL,GD Porto D'Ave,Principal,pre-estampada,Extra Large,105.0
+PDA-25-P-PRE-99-XL,GD Porto D'Ave,Principal,pre-estampada,Extra Large,105.0
+PDA-25-P-PRE-12-XL,GD Porto D'Ave,Principal,pre-estampada,Extra Large,105.0
+PDA-25-A-NEU-S,GD Porto D'Ave,Alternativo,neutra,Small,90.0
+PDA-25-A-PRE-74-S,GD Porto D'Ave,Alternativo,pre-estampada,Small,105.0
+PDA-25-A-PRE-99-S,GD Porto D'Ave,Alternativo,pre-estampada,Small,105.0
+PDA-25-A-PRE-12-S,GD Porto D'Ave,Alternativo,pre-estampada,Small,105.0
+PDA-25-A-NEU-M,GD Porto D'Ave,Alternativo,neutra,Medium,90.0
+PDA-25-A-PRE-74-M,GD Porto D'Ave,Alternativo,pre-estampada,Medium,105.0
+PDA-25-A-PRE-99-M,GD Porto D'Ave,Alternativo,pre-estampada,Medium,105.0
+PDA-25-A-PRE-12-M,GD Porto D'Ave,Alternativo,pre-estampada,Medium,105.0
+PDA-25-A-NEU-L,GD Porto D'Ave,Alternativo,neutra,Large,90.0
+PDA-25-A-PRE-74-L,GD Porto D'Ave,Alternativo,pre-estampada,Large,105.0
+PDA-25-A-PRE-99-L,GD Porto D'Ave,Alternativo,pre-estampada,Large,105.0
+PDA-25-A-PRE-12-L,GD Porto D'Ave,Alternativo,pre-estampada,Large,105.0
+PDA-25-A-NEU-XL,GD Porto D'Ave,Alternativo,neutra,Extra Large,90.0
+PDA-25-A-PRE-74-XL,GD Porto D'Ave,Alternativo,pre-estampada,Extra Large,105.0
+PDA-25-A-PRE-99-XL,GD Porto D'Ave,Alternativo,pre-estampada,Extra Large,105.0
+PDA-25-A-PRE-12-XL,GD Porto D'Ave,Alternativo,pre-estampada,Extra Large,105.0

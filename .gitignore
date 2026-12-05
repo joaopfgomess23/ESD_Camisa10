@@ -1,0 +1,31 @@
+# --- Python ---
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Ambientes virtuais ---
+.venv/
+venv/
+env/
+
+# --- Dados: partilhar os dados gerados (dados/fontes, dados/trends,
+#     dados/estado_simulador.pkl), mas NÃO a cache dos modelos HuggingFace
+#     (~2 GB, é descarregada automaticamente na primeira execução) ---
+dados/modelos/
+
+# --- Segredos locais ---
+.env
+.env.*
+.streamlit/secrets.toml
+
+# --- Editores / SO ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log

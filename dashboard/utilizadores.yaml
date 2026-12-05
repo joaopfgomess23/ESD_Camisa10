@@ -1,0 +1,42 @@
+# Utilizadores de demonstração (palavras-passe no README). As palavras-passe estão cifradas (bcrypt).
+credentials:
+  usernames:
+    cristiano:
+      name: Cristiano Lionel
+      email: cristiano@camisa10.pt
+      password: $2b$12$9A2NTHomkB0yXRAK6et0EeeQm9vgmDWpqBGNJN1cHhwVyddCxCVSa
+      perfil: inventario
+    bernardo:
+      name: Bernardo Cancelo
+      email: bernardo@camisa10.pt
+      password: $2b$12$LMnmE52QoAZzo21LqMl1SO44S/x.3JaOqRUjwxyoaqDrBEMZPPjO6
+      perfil: marketing
+    claudio:
+      name: Cláudio Sá
+      email: claudio@camisa10.pt
+      password: $2b$12$ydlArMrWajO7K6a8qb97LenqE6H7mEI7Ij4W0qjaugbA.uqVt2X7C
+      perfil: executivo
+    diogo:
+      name: Diogo Patrício
+      email: diogo@camisa10.pt
+      password: $2b$12$LqnlI0VJhTukKguxE.d6hOs9YQHu43gQI0N3acM6oIrzPNvGsbqc6
+      perfil: loja
+      loja_id: 1
+cookie_key: camisa10-chave-de-demonstracao
+perfis:
+  inventario:
+    descricao: Gestor de Inventário e Compras
+    utilizador_bd: perfil_inventario
+    palavra_passe_bd: perfil_inventario
+  marketing:
+    descricao: Gestor de Marketing
+    utilizador_bd: perfil_marketing
+    palavra_passe_bd: perfil_marketing
+  executivo:
+    descricao: Diretor de Operações
+    utilizador_bd: perfil_executivo
+    palavra_passe_bd: perfil_executivo
+  loja:
+    descricao: Operações de Loja (Lisboa)
+    utilizador_bd: perfil_loja
+    palavra_passe_bd: perfil_loja

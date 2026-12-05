@@ -1,0 +1,6 @@
+# Ciclos de integração (ponto 6.5 do relatório). Cada linha carrega primeiro as variáveis de ambiente.
+# min hora dia mês dia_semana  comando
+5 * * * *   . /etc/camisa10.env; cd /app && python -m integracao.ciclos horario  >> /var/log/camisa10/horario.log 2>&1
+0 1 * * *   . /etc/camisa10.env; cd /app && python -m integracao.ciclos diario   >> /var/log/camisa10/diario.log 2>&1
+0 3 * * 1   . /etc/camisa10.env; cd /app && python -m integracao.ciclos semanal  >> /var/log/camisa10/semanal.log 2>&1
+0 4 1 7 *   . /etc/camisa10.env; cd /app && python -m integracao.ciclos epoca    >> /var/log/camisa10/epoca.log 2>&1
