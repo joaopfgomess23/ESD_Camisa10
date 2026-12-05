@@ -109,7 +109,11 @@ CSS = """
 .col:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; border-radius: 14px; }
 
 /* ---------- maior aceleração ---------- */
-.acel { display: grid; grid-template-columns: repeat(var(--n), minmax(96px, 1fr)); overflow-x: auto; margin-top: 4px; }
+.acel { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 4px; }
+.acel .col:first-child .dica { left: 0; transform: translate(0, 4px); }
+.acel .col:last-child .dica { left: auto; right: 0; transform: translate(0, 4px); }
+.acel .col:first-child:hover .dica, .acel .col:first-child:focus-visible .dica,
+.acel .col:last-child:hover .dica, .acel .col:last-child:focus-visible .dica { transform: translate(0, 0); }
 .acel .col { position: relative; display: flex; flex-direction: column; padding: 0 10px; border-left: 1px solid var(--linha); }
 .acel .col:first-child { border-left: 0; padding-left: 0; }
 .acel-cab { min-height: 2.6em; }
@@ -153,12 +157,14 @@ CSS = """
 
 /* ---------- funil ---------- */
 .funil { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 6px; }
-.funil .col { position: relative; padding: 0 8px; border-left: 1px solid var(--linha); outline: none; }
+.funil .col { position: relative; padding: 0 8px; border-left: 1px solid var(--linha); outline: none;
+              display: flex; flex-direction: column; }
 .funil .col:first-child { border-left: 0; padding-left: 0; }
 .funil-et { font-size: 0.78rem; color: var(--tinta-2); min-height: 2.5em; line-height: 1.25; }
 .funil-num { font-size: 1.6rem; font-weight: 500; letter-spacing: -0.04em; margin: 2px 0 2px; }
 .funil-taxa { font-size: 0.74rem; color: var(--tinta-3); min-height: 1.3em; margin-bottom: 10px; }
-.funil-plot { position: relative; height: 150px; display: flex; align-items: flex-end; }
+.funil-plot { position: relative; height: 150px; display: flex; align-items: flex-end; margin-top: auto;
+              box-shadow: 0 1px 0 #C9CED6; }
 .funil-plot .barra { width: 64%%; }
 .ligacao { position: absolute; left: 64%%; right: -8px; bottom: 0; top: 0;
            background: linear-gradient(90deg, rgba(36,86,230,.16), rgba(36,86,230,.05)); }
@@ -167,21 +173,131 @@ CSS = """
 .st-key-cartao-antecedencia {
   color: #fff; border: 0; position: relative; overflow: hidden;
   background:
-    url("data:image/svg+xml,%%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%%3E%%3Cfilter id='g'%%3E%%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%%3E%%3C/filter%%3E%%3Crect width='100%%25' height='100%%25' filter='url(%%23g)' opacity='.22'/%%3E%%3C/svg%%3E"),
+    url("data:image/svg+xml,%%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%%3E%%3Cfilter id='g'%%3E%%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%%3E%%3C/filter%%3E%%3Crect width='100%%25' height='100%%25' filter='url(%%23g)' opacity='.14'/%%3E%%3C/svg%%3E"),
+    linear-gradient(180deg, rgba(10,22,92,.55) 0%%, rgba(10,22,92,.22) 50%%, rgba(10,22,92,0) 72%%),
     radial-gradient(120%% 85%% at 100%% 100%%, #FF9A5C 0%%, rgba(255,154,92,0) 58%%),
     radial-gradient(90%% 70%% at 0%% 0%%, #1638B5 0%%, rgba(22,56,181,0) 70%%),
     linear-gradient(165deg, #2152E0 0%%, #5B7FF5 55%%, #E7A487 100%%);
 }
 .ant-titulo { font-size: 1.22rem; font-weight: 500; letter-spacing: -0.02em; }
-.ant-sub { font-size: 0.8rem; opacity: .85; margin-top: 2px; }
-.ant-num { font-size: 4.6rem; font-weight: 500; letter-spacing: -0.06em; line-height: 1; margin: 18px 0 4px; }
+.ant-sub { font-size: 0.82rem; color: rgba(255,255,255,.88); margin-top: 2px; }
+.ant-num { font-size: 4.6rem; font-weight: 500; letter-spacing: -0.06em; line-height: 1; margin: 18px 0 2px;
+           text-shadow: 0 2px 18px rgba(10,22,92,.35); }
 .ant-num small { font-size: 1.4rem; letter-spacing: -0.02em; margin-left: 6px; }
-.ant-frase { font-size: 0.86rem; line-height: 1.45; max-width: 30ch; }
+.ant-num span { display: block; font-size: 0.9rem; letter-spacing: 0; font-weight: 400; margin-top: 4px;
+                color: rgba(255,255,255,.9); text-shadow: none; }
+.ant-sinal { font-size: 1.08rem; font-weight: 600; margin-top: 14px; letter-spacing: -0.01em; }
+.ant-frase { font-size: 0.86rem; line-height: 1.45; max-width: 32ch; color: rgba(255,255,255,.92); }
 .ant-lista { margin-top: 18px; background: rgba(255,255,255,.9); color: var(--tinta); border-radius: 16px; padding: 6px 12px;
              backdrop-filter: blur(6px); }
-.ant-lista div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 0.8rem; }
+.ant-lista div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; font-size: 0.82rem; }
+.ant-lista b { font-weight: 500; }
+.ant-lista .melhor b { font-weight: 650; }
+.ant-lista .melhor b::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%%;
+                               background: var(--azul); margin-right: 7px; vertical-align: 1px; }
+.ant-lista .melhor span { color: var(--tinta); font-weight: 500; }
 .ant-lista div + div { border-top: 1px solid var(--linha); }
 .ant-lista span { color: var(--tinta-2); text-align: right; }
+
+
+/* ---------- indicadores dentro de um cartão ---------- */
+.kpis { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 2px 0 6px; }
+.kpi small { display: block; font-size: 0.72rem; color: var(--tinta-3); }
+.kpi b { font-size: 1.15rem; font-weight: 550; letter-spacing: -0.02em; }
+.kpi span { font-size: 0.74rem; color: var(--tinta-2); margin-left: 6px; }
+
+/* ---------- etiquetas de estado (sempre com ícone e texto) ---------- */
+.etq { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 7px; border-radius: 999px;
+       font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+.etq i { font-style: normal; font-size: 0.7rem; }
+.etq.critico { color: var(--critico); background: #FBE6E8; }
+.etq.aviso { color: #8A5A00; background: #FDF1D6; }
+.etq.serio { color: #A34A12; background: #FCE9DD; }
+.etq.info { color: var(--azul); background: #E6EDFD; }
+.etq.ok { color: var(--bom); background: #E3F5E6; }
+.etq.neutro { color: var(--tinta-2); background: #EEF0F3; }
+
+/* ---------- lista de alertas ---------- */
+.contagens { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+.alertas { max-height: 420px; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; }
+.alertas.rolar { mask-image: linear-gradient(to bottom, #000 85%%, transparent); padding-bottom: 24px; }
+.alerta { padding: 10px 0; border-top: 1px solid #F1F2F5; display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; }
+.alerta:first-child { border-top: 0; }
+.alerta-art { font-size: 0.84rem; font-weight: 550; letter-spacing: -0.01em; }
+.alerta-meta { font-size: 0.76rem; color: var(--tinta-2); grid-column: 1 / -1; }
+.alerta-acao { font-size: 0.76rem; color: var(--tinta); grid-column: 1 / -1; }
+.alerta-acao::before { content: '→ '; color: var(--tinta-3); }
+
+/* ---------- tabela simples ---------- */
+.tabela { width: 100%%; border-collapse: collapse; font-size: 0.82rem; }
+.tabela th { text-align: left; font-weight: 400; font-size: 0.72rem; color: var(--tinta-3); padding: 0 8px 8px 0;
+             border-bottom: 1px solid var(--linha); position: sticky; top: 0; background: #fff; }
+.tabela td { padding: 9px 8px 9px 0; border-bottom: 1px solid #F1F2F5; vertical-align: middle; }
+.tabela .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabela tr.zero td { color: var(--tinta-3); }
+.tabela-caixa { max-height: 380px; overflow-y: auto; scrollbar-width: thin; }
+.lotes { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 8px; }
+.lotes i { width: 7px; height: 12px; border-radius: 2px; background: var(--riscas), var(--azul); }
+.lotes em { font-style: normal; font-size: 0.7rem; color: var(--tinta-3); margin-left: 2px; }
+.aviso-banda { background: #FDF1D6; color: #6B4600; border-radius: 12px; padding: 8px 12px; font-size: 0.8rem; margin-bottom: 10px; }
+
+/* ---------- barras horizontais por local ---------- */
+.locais { display: grid; gap: 4px; }
+.local { display: grid; grid-template-columns: 9.5rem 1fr 3.2rem; align-items: center; gap: 10px; padding: 5px 0; }
+.local-nome { font-size: 0.8rem; color: var(--tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.local-nome small { display: block; font-size: 0.72rem; color: var(--tinta-3); }
+.local-nome small.mau { color: var(--critico); }
+.local-nome small { white-space: normal; line-height: 1.3; }
+.local-pista { height: 12px; background: #F2F4F7; border-radius: 4px; overflow: hidden; }
+.local-barra { height: 100%%; border-radius: 4px; background: var(--riscas), var(--azul); }
+.local.armazem .local-barra { background: var(--tinta); }
+.local-valor { font-size: 0.82rem; text-align: right; font-variant-numeric: tabular-nums; }
+
+
+/* ---------- mosaicos de indicadores (painel executivo) ---------- */
+.tile small { font-size: 0.8rem; color: var(--tinta-2); }
+.tile-valor { font-size: 2.3rem; font-weight: 500; letter-spacing: -0.045em; line-height: 1.1; margin: 6px 0 8px; }
+.tile-nota { font-size: 0.76rem; color: var(--tinta-3); margin-top: 6px; line-height: 1.4; }
+
+/* ---------- barras empilhadas por país ---------- */
+.pais { display: grid; grid-template-columns: 7.5rem 1fr 4.6rem; align-items: center; gap: 10px; padding: 6px 0; }
+.pais-nome { font-size: 0.82rem; }
+.pais-pista { display: flex; gap: 2px; height: 14px; }
+.pais-pista i { border-radius: 4px; min-width: 2px; }
+.pais-pista .fis { background: var(--azul); }
+.pais-pista .onl { background: var(--riscas), var(--azul-claro); }
+.pais-valor { font-size: 0.82rem; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- metas ---------- */
+.meta { padding: 12px 0; border-top: 1px solid #F1F2F5; }
+.meta:first-child { border-top: 0; padding-top: 4px; }
+.meta-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.meta-nome { font-size: 0.84rem; font-weight: 550; }
+.meta-valor { font-size: 0.82rem; color: var(--tinta-2); margin-top: 3px; }
+.meta-alvo { font-size: 0.74rem; color: var(--tinta-3); margin-top: 2px; }
+.mini-titulo { font-size: 0.84rem; font-weight: 550; margin: 14px 0 0; }
+
+
+/* ---------- loja ---------- */
+.st-key-pesquisa input { font-size: 1.15rem; padding: 0.9rem 1.1rem; }
+.st-key-pesquisa [data-testid="stTextInputRootElement"], .st-key-pesquisa [data-baseweb="input"] { border-radius: 999px; background: #fff; border: 1px solid var(--linha);
+                                          box-shadow: 0 12px 30px -24px rgba(30,50,110,.45); }
+.st-key-pesquisa [data-testid="stWidgetLabel"] p { font-size: 0.85rem; }
+.disp { display: inline-flex; min-width: 2.2rem; justify-content: center; padding: 2px 8px; border-radius: 999px;
+        font-weight: 600; font-variant-numeric: tabular-nums; }
+.disp.sim { background: #E3F5E6; color: var(--bom); }
+.disp.nao { background: #FBE6E8; color: var(--critico); }
+.outras { font-size: 0.78rem; color: var(--tinta-2); }
+.mat { display: grid; grid-template-columns: 8rem 1fr auto; gap: 4px 14px; align-items: center; padding: 10px 0;
+       border-top: 1px solid #F1F2F5; }
+.mat:first-child { border-top: 0; }
+.mat-nome { font-size: 0.84rem; font-weight: 550; }
+.mat-nome small { display: block; font-size: 0.7rem; color: var(--tinta-3); font-weight: 400; }
+.mat-pista { position: relative; height: 12px; background: #F2F4F7; border-radius: 4px; }
+.mat-barra { height: 100%%; border-radius: 4px; background: var(--riscas), var(--azul); }
+.mat.baixo .mat-barra { background: var(--riscas), var(--vermelho); }
+.mat-ponto { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--tinta); border-radius: 1px; }
+.mat-info { grid-column: 2 / -1; font-size: 0.74rem; color: var(--tinta-2); }
 
 /* ---------- rodapé ---------- */
 .st-key-rodape p { font-size: 0.75rem; color: var(--tinta-3); }
@@ -193,6 +309,9 @@ CSS = """
                                 padding: 0.35rem 1.4rem; }
 [data-testid="stForm"] button p { color: #fff; }
 
+@media (max-width: 760px) {
+  .acel { grid-template-columns: repeat(var(--n), minmax(96px, 1fr)); overflow-x: auto; padding-bottom: 6px; }
+}
 @media (max-width: 640px) {
   .stMainBlockContainer { padding: 1rem 1rem 2rem; }
   .ant-num { font-size: 3.6rem; }
@@ -323,8 +442,6 @@ def funil(v, a, b):
 
 
 SINAIS = {'pesquisas na loja online': 'Pesquisas no site', 'google trends': 'Google Trends', 'redes sociais': 'Redes sociais'}
-DOS_SINAIS = {'pesquisas na loja online': 'das pesquisas no site', 'google trends': 'do Google Trends',
-              'redes sociais': 'das redes sociais'}
 
 
 def cartao_antecedencia(clube, linhas):
@@ -336,20 +453,175 @@ def cartao_antecedencia(clube, linhas):
         m = max(sig, key=lambda l: l['correlacao'])
         d = int(m['dias'])
         nome = SINAIS.get(m['sinal'], m['sinal'])
-        destaque = (f'<div class="ant-num">{d}<small>{"dia" if d == 1 else "dias"}</small></div>'
-                    f'<div class="ant-frase">de antecedência {DOS_SINAIS.get(m["sinal"], escape(nome))}, '
-                    f'o sinal com maior correlação com as vendas ({decimal(m["correlacao"])}).</div>')
+        destaque = (f'<div class="ant-num">{d}<small>{"dia" if d == 1 else "dias"}</small>'
+                    f'<span>de antecedência face às vendas</span></div>'
+                    f'<div class="ant-sinal">{escape(nome)}</div>'
+                    f'<div class="ant-frase">é o sinal com maior correlação com as vendas '
+                    f'({decimal(m["correlacao"])})</div>')
     else:
         destaque = ('<div class="ant-num">—</div><div class="ant-frase">Nenhum sinal antecipa as vendas de forma '
                     'significativa (correlação abaixo de 0,3).</div>')
+    melhor = m['sinal'] if sig else None
     lista = ''.join(
-        f'<div><b>{escape(SINAIS.get(l["sinal"], l["sinal"]))}</b><span>'
+        f'<div class="{"melhor" if l["sinal"] == melhor else ""}"><b>{escape(SINAIS.get(l["sinal"], l["sinal"]))}</b><span>'
         + (f'{int(l["dias"])} {"dia" if int(l["dias"]) == 1 else "dias"}, correlação {decimal(l["correlacao"])}'
            if l['dias'] is not None else
            ('sem antecedência significativa' if l['correlacao'] is None else
             f'sem antecedência significativa ({decimal(l["correlacao"])})'))
         + '</span></div>' for l in linhas)
     return cab + destaque + (f'<div class="ant-lista">{lista}</div>' if lista else '')
+
+
+# ---------------------------------------------------------------- inventário
+MODELOS = {'sarima': 'SARIMA', 'sarimax': 'SARIMAX', 'holt_winters': 'Holt-Winters', 'referencia': 'Referência sazonal'}
+TIPOS_ALERTA = {'risco_rutura': ('critico', '!', 'Rutura'), 'risco_deadstock': ('aviso', '◆', 'Deadstock'),
+                'reposicao_estampagem': ('serio', '✚', 'Estampagem'),
+                'situacao_extraordinaria': ('info', '↯', 'Situação extraordinária'),
+                'oportunidade': ('ok', '▲', 'Oportunidade'), 'interesse_negativo': ('critico', '▼', 'Interesse negativo')}
+
+
+def etiqueta(classe, icone, texto):
+    return f'<span class="etq {classe}"><i aria-hidden="true">{icone}</i>{escape(texto)}</span>'
+
+
+def kpis(itens):
+    """itens: (rótulo, valor, nota opcional)."""
+    html = ''.join(f'<div class="kpi"><small>{escape(r)}</small><b>{escape(v)}</b>'
+                   + (f'<span>{escape(n)}</span>' if n else '') + '</div>' for r, v, n in itens)
+    return f'<div class="kpis">{html}</div>'
+
+
+def lista_alertas(linhas):
+    """linhas: dicionários com tipo, artigo, local, cobertura, acao, desde."""
+    if not linhas:
+        return '<div class="vazio">Sem alertas ativos para este clube.</div>'
+    cont = {}
+    for l in linhas:
+        cont[l['tipo']] = cont.get(l['tipo'], 0) + 1
+    topo = ''.join(etiqueta(*TIPOS_ALERTA.get(t, ('neutro', '•', t))[:2], f'{TIPOS_ALERTA.get(t, (0, 0, t))[2]}: {n}')
+                   for t, n in cont.items())
+    itens = []
+    for l in linhas:
+        c, ic, txt = TIPOS_ALERTA.get(l['tipo'], ('neutro', '•', l['tipo']))
+        meta = ', '.join(x for x in (l.get('local'), l.get('cobertura') and (l['cobertura'] if l['cobertura'] == 'esgotado' else f'cobertura {l["cobertura"]}'),
+                                       l.get('desde') and f'desde {l["desde"]}') if x)
+        itens.append(f'<div class="alerta"><div class="alerta-art">{escape(l["artigo"] or "—")}</div>{etiqueta(c, ic, txt)}'
+                     f'<div class="alerta-meta">{escape(meta)}</div>'
+                     + (f'<div class="alerta-acao">{escape(l["acao"])}</div>' if l.get('acao') else '') + '</div>')
+    rolar = ' rolar' if len(itens) > 6 else ''
+    return f'<div class="contagens">{topo}</div><div class="alertas{rolar}">{"".join(itens)}</div>'
+
+
+def tabela_recomendacoes(linhas):
+    """linhas: dicionários com artigo, previsto, stock, recomendado, lotes, bloqueado."""
+    if not linhas:
+        return '<div class="vazio">Sem recomendações para esta combinação.</div>'
+    corpo = []
+    for l in linhas:
+        n = int(l['lotes'] or 0)
+        lotes = (f'<span class="lotes" title="{n} lotes de 50">{"<i></i>" * min(n, 6)}'
+                 + (f'<em>+{n - 6}</em>' if n > 6 else '') + '</span>') if n else ''
+        rec = etiqueta('neutro', '⏸', 'Bloqueada (RF23)') if l['bloqueado'] else f'<b>{inteiro(l["recomendado"])}</b>{lotes}'
+        zero = ' class="zero"' if not l['recomendado'] and not l['bloqueado'] else ''
+        corpo.append(f'<tr{zero}><td>{escape(l["artigo"])}</td><td class="num">{inteiro(l["previsto"])}</td>'
+                     f'<td class="num">{inteiro(l["stock"])}</td><td>{rec}</td></tr>')
+    return ('<div class="tabela-caixa"><table class="tabela"><thead><tr><th>Artigo</th><th class="num">Previsto</th>'
+            '<th class="num">Stock</th><th>Recomendado (lotes de 50)</th></tr></thead><tbody>'
+            + ''.join(corpo) + '</tbody></table></div>')
+
+
+def barras_locais(linhas):
+    """linhas: dicionários com local, unidades, armazem (bool), nota (texto curto) e mau (nota a vermelho)."""
+    if not linhas:
+        return '<div class="vazio">Sem stock registado para estes filtros.</div>'
+    topo = max([l['unidades'] or 0 for l in linhas] + [1])
+    itens = []
+    for l in linhas:
+        u = l['unidades'] or 0
+        arm = ' armazem' if l.get('armazem') else ''
+        nome = escape(l['local']).replace('Loja de ', '').replace('Loja do ', '')
+        nota = (f'<small class="{"mau" if l.get("mau") else ""}">{escape(l["nota"])}</small>' if l.get('nota') else '')
+        itens.append(f'<div class="local{arm}"><div class="local-nome">{nome}{nota}</div>'
+                     f'<div class="local-pista"><div class="local-barra" style="width:{100 * u / topo:.1f}%"></div></div>'
+                     f'<div class="local-valor">{inteiro(u)}</div></div>')
+    return f'<div class="locais">{"".join(itens)}</div>'
+
+
+# ---------------------------------------------------------------- executivo
+def euros(v):
+    return f'{inteiro(v)} €'
+
+
+def tile(rotulo, valor, etiqueta_html='', nota=''):
+    return (f'<div class="tile"><small>{escape(rotulo)}</small><div class="tile-valor">{escape(valor)}</div>'
+            f'{etiqueta_html}' + (f'<div class="tile-nota">{escape(nota)}</div>' if nota else '') + '</div>')
+
+
+def variacao(x, subir_e_bom=True, texto=''):
+    """Etiqueta com seta e cor conforme a variação seja boa ou má."""
+    if x is None or x != x:
+        return ''
+    bom = (x >= 0) == subir_e_bom
+    return etiqueta('ok' if bom else 'critico', '▲' if x >= 0 else '▼', f'{pct(x, sinal=True)} {texto}'.strip())
+
+
+def barras_paises(linhas):
+    """linhas: dicionários com pais, fisica e online (euros)."""
+    if not linhas:
+        return '<div class="vazio">Sem vendas na semana.</div>'
+    topo = max(l['fisica'] + l['online'] for l in linhas) or 1
+    leg = ('<div class="legenda"><span><i style="background:var(--azul)"></i>lojas físicas</span>'
+           '<span><i class="onl" style="background:var(--riscas), var(--azul-claro)"></i>online</span></div>')
+    itens = []
+    for l in sorted(linhas, key=lambda l: -(l['fisica'] + l['online'])):
+        tot = l['fisica'] + l['online']
+        segs = ''.join(f'<i class="{c}" style="width:{100 * l[k] / topo:.2f}%" title="{n}: {euros(l[k])}"></i>'
+                       for k, c, n in (('fisica', 'fis', 'Lojas físicas'), ('online', 'onl', 'Online')) if l[k])
+        itens.append(f'<div class="pais"><div class="pais-nome">{escape(l["pais"])}</div>'
+                     f'<div class="pais-pista">{segs}</div><div class="pais-valor">{euros(tot)}</div></div>')
+    return leg + ''.join(itens)
+
+
+def metas(itens):
+    """itens: dicionários com nome, valor, alvo e etiqueta (html)."""
+    return ''.join(f'<div class="meta"><div class="meta-cab"><div class="meta-nome">{escape(m["nome"])}</div>'
+                   f'{m.get("etiqueta", "")}</div><div class="meta-valor">{escape(m["valor"])}</div>'
+                   + (f'<div class="meta-alvo">{escape(m["alvo"])}</div>' if m.get('alvo') else '') + '</div>'
+                   for m in itens)
+
+
+# ---------------------------------------------------------------- loja
+def tabela_disponibilidade(linhas):
+    """linhas: dicionários com artigo, tamanho, aqui, outras (texto), armazem."""
+    if not linhas:
+        return '<div class="vazio">Nenhuma camisola encontrada. Experimente o nome do clube, do jogador ou parte do SKU.</div>'
+    corpo = ''.join(
+        f'<tr><td>{escape(l["artigo"])}</td><td>{escape(l["tamanho"])}</td>'
+        f'<td class="num"><span class="disp {"sim" if l["aqui"] else "nao"}">{l["aqui"]}</span></td>'
+        f'<td class="outras">{escape(l["outras"])}</td><td class="num">{inteiro(l["armazem"])}</td></tr>' for l in linhas)
+    return ('<div class="tabela-caixa"><table class="tabela"><thead><tr><th>Artigo</th><th>Tamanho</th>'
+            '<th class="num">Esta loja</th><th>Outras lojas</th><th class="num">Armazém</th></tr></thead><tbody>'
+            + corpo + '</tbody></table></div>')
+
+
+def material_estampagem(linhas):
+    """linhas: dicionários com sku, aqui, armazem, ponto."""
+    if not linhas:
+        return '<div class="vazio">Sem material de estampagem registado nesta loja.</div>'
+    topo = max([max(l['aqui'], l['ponto']) for l in linhas] + [1])      # escala comum a todos os materiais
+    itens = []
+    for l in linhas:
+        cod = l['sku']
+        nome = 'Letras' if 'LETRAS' in cod else 'Números' if 'NUMEROS' in cod else 'Películas' if 'PEL' in cod else cod
+        baixo = l['aqui'] < l['ponto']
+        est = etiqueta('critico', '!', 'Abaixo do ponto') if baixo else etiqueta('ok', '✓', 'OK')
+        itens.append(f'<div class="mat{" baixo" if baixo else ""}"><div class="mat-nome">{nome}<small>{escape(cod)}</small></div>'
+                     f'<div class="mat-pista"><div class="mat-barra" style="width:{100 * l["aqui"] / topo:.1f}%"></div>'
+                     f'<div class="mat-ponto" style="left:{100 * l["ponto"] / topo:.1f}%" title="Ponto de encomenda: {l["ponto"]}"></div></div>'
+                     f'{est}<div class="mat-info">{inteiro(l["aqui"])} na loja, ponto de encomenda {inteiro(l["ponto"])}, '
+                     f'{inteiro(l["armazem"])} no armazém</div></div>')
+    return ('<div class="legenda"><span><i style="background:var(--azul)"></i>stock na loja</span>'
+            '<span><i style="background:var(--tinta);width:2px"></i>ponto de encomenda</span></div>' + ''.join(itens))
 
 
 def legenda_linhas(series, nota=''):

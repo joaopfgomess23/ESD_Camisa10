@@ -57,109 +57,130 @@ def consulta(perfil, sql, params=None):
     return df
 
 
-def tabela_alertas(df):
-    if df.empty:
-        st.info('Sem alertas ativos.')
-        return
-    nomes = {'risco_rutura': 'Rutura', 'risco_deadstock': 'Deadstock', 'reposicao_estampagem': 'Estampagem',
-             'oportunidade': 'Oportunidade', 'interesse_negativo': 'Interesse negativo',
-             'situacao_extraordinaria': 'Situação extraordinária'}
-    for col in ('Tipo', 'tipo'):
-        if col in df:
-            df[col] = df[col].map(lambda t: nomes.get(t, t))
-    st.dataframe(df, hide_index=True, width='stretch')
-
-
 # ---------------------------------------------------------------- inventário e compras
 def painel_inventario():
     P = 'inventario'
-    st.title('Inventário e Compras')
     clubes = consulta(P, "SELECT DISTINCT clube FROM gold.vw_mart_inventario_previsoes ORDER BY 1")['clube'].tolist()
-    c1, c2, c3, c4 = st.columns(4)
-    clube = c1.selectbox('Clube', clubes)
-    modalidade = c2.selectbox('Modalidade', ['neutra', 'pre-estampada'])
     locais = consulta(P, "SELECT DISTINCT local FROM gold.vw_mart_inventario WHERE canal <> 'online' AND data = gold.data_ref() ORDER BY 1")['local'].tolist()
-    local = c3.selectbox('Local', ['Todos'] + locais)
-    tamanho = c4.selectbox('Tamanho', ['Todos', 'S', 'M', 'L', 'XL'])
+    cab, ref = st.columns([1, 1], vertical_alignment='bottom')
+    cab.title('Inventário e Compras')
+    sub = ref.empty()
+    if not clubes:
+        st.info('Ainda não há previsões calculadas. Aparecem depois da carga inicial ou do primeiro ciclo diário.')
+        return
+    with st.container(horizontal=True, key='filtros-inventario'):
+        clube = st.segmented_control('Clube', clubes, default=clubes[0], required=True)
+        modalidade = st.segmented_control('Modalidade', ['neutra', 'pre-estampada'], default='neutra', required=True,
+                                          format_func=lambda m: {'neutra': 'Neutra', 'pre-estampada': 'Pré-estampada'}[m])
+        tamanho = st.segmented_control('Tamanho', ['Todos', 'S', 'M', 'L', 'XL'], default='Todos', required=True)
+        local = st.selectbox('Local', ['Todos'] + locais, width=220)
 
-    esq, dir_ = st.columns(2)
-    with esq:
-        st.subheader('Previsão semanal')
+    esq, dir_ = st.columns([1.75, 1])
+    with esq, st.container(key='cartao-destaque-previsao', height='stretch'):
+        st.subheader('Previsão semanal', anchor=False)
         hist = consulta(P, """SELECT semana_inicio, unidades FROM gold.vw_mart_inventario_vendas_semanais
                               WHERE clube = %s AND modalidade = %s AND semana_inicio >= current_date - 7 * 30
                                 AND semana_inicio < date_trunc('week', current_date) ORDER BY 1""", (clube, modalidade))
-        prev = consulta(P, """SELECT semana_inicio, quantidade_prevista, ic_inferior, ic_superior, modelo
+        prev = consulta(P, """SELECT semana_inicio, quantidade_prevista, ic_inferior, ic_superior, modelo, data_previsao
                               FROM gold.vw_mart_inventario_previsoes WHERE clube = %s AND modalidade = %s
                               AND data_previsao = (SELECT max(data_previsao) FROM gold.vw_mart_inventario_previsoes)
                               ORDER BY 1""", (clube, modalidade))
         aval = consulta(P, """SELECT modelo, avg(wape) AS wape FROM gold.vw_mart_inventario_modelos WHERE clube = %s
                               AND modalidade = %s AND data_avaliacao = (SELECT max(data_avaliacao) FROM gold.vw_mart_inventario_modelos)
                               GROUP BY 1""", (clube, modalidade))
-        base = alt.Chart(hist).mark_line(color='#1A1A1A').encode(
-            x=alt.X('semana_inicio:T', title=None, axis=EIXO_MES), y=alt.Y('unidades:Q', title='Camisolas por semana'))
+        hist['semana_inicio'] = pd.to_datetime(hist['semana_inicio'])
+        series = [('Vendas reais', ui.TINTA), ('Previsão', ui.AZUL)]
         if not prev.empty:
-            banda = alt.Chart(prev).mark_area(opacity=0.25, color=CINZA).encode(x='semana_inicio:T', y='ic_inferior:Q', y2='ic_superior:Q')
-            linha = alt.Chart(prev).mark_line(color=AZUL, strokeDash=[6, 4], point=True).encode(
-                x='semana_inicio:T', y='quantidade_prevista:Q')
-            st.altair_chart(base + banda + linha, width='stretch')
+            prev['semana_inicio'] = pd.to_datetime(prev['semana_inicio'])
             mod = prev['modelo'].iloc[0]
             w = aval.set_index('modelo')['wape'] if not aval.empty else {}
-            st.caption(f'Linha contínua: vendas reais · linha tracejada: previsão · área: intervalo de confiança a 95%. '
-                       f'Modelo escolhido: **{mod}** (WAPE {float(w.get(mod, 0)):.0%}; referência sazonal '
-                       f'{float(w.get("referencia", 0)):.0%}).')
+            st.html(ui.kpis([('Modelo escolhido', ui.MODELOS.get(mod, mod), ''),
+                             ('WAPE na validação', ui.pct(float(w.get(mod, 0))), f'referência sazonal {ui.pct(float(w.get("referencia", 0)))}'),
+                             ('Próximas 4 semanas', f'{ui.inteiro(prev["quantidade_prevista"].sum())} camisolas',
+                              f'entre {ui.inteiro(prev["ic_inferior"].sum())} e {ui.inteiro(prev["ic_superior"].sum())}')]))
+            sub.html(f'<div class="secao" style="justify-content:flex-end"><span>Previsões calculadas a '
+                     f'{ui.data_hora(pd.Timestamp(prev["data_previsao"].iloc[0])).split(",")[0]}</span></div>')
+            st.html(ui.legenda_linhas(series + [('Intervalo de confiança a 95%', '#C9D6FB')]))
         else:
-            st.altair_chart(base, width='stretch')
-    with dir_:
-        st.subheader('Alertas ativos')
-        al = consulta(P, """SELECT tipo AS "Tipo", sku AS "Artigo", coalesce(detalhe->>'local', local) AS "Local",
-                                   CASE WHEN tipo = 'risco_rutura' THEN CASE WHEN (detalhe->>'stock')::int = 0 THEN 'Esgotado'
-                                        ELSE round(valor) || ' dias' END END AS "Cobertura",
-                                   acao AS "Ação", to_char(aberto_em, 'DD/MM HH24:MI') AS "Desde"
+            st.html(ui.legenda_linhas(series[:1]))
+        perto = alt.selection_point(nearest=True, on='pointerover', fields=['semana_inicio'], empty=False, clear='pointerout')
+        y = alt.Y('unidades:Q', title=None)
+        camadas = [alt.Chart(hist).mark_line(color=ui.TINTA, strokeWidth=2, interpolate='monotone').encode(
+            x=alt.X('semana_inicio:T', title=None, axis=EIXO_MES), y=y)]
+        if not prev.empty:
+            camadas.insert(0, alt.Chart(prev).mark_area(color=ui.AZUL, opacity=0.14).encode(
+                x='semana_inicio:T', y='ic_inferior:Q', y2='ic_superior:Q'))
+            camadas.append(alt.Chart(prev).mark_line(color=ui.AZUL, strokeWidth=2, strokeDash=[5, 4]).encode(
+                x='semana_inicio:T', y='quantidade_prevista:Q'))
+            camadas.append(alt.Chart(prev).mark_point(color=ui.AZUL, filled=True, size=50, stroke='white', strokeWidth=2).encode(
+                x='semana_inicio:T', y='quantidade_prevista:Q',
+                tooltip=[alt.Tooltip('semana_inicio:T', title='Semana de', format='%d/%m/%Y'),
+                         alt.Tooltip('quantidade_prevista:Q', title='Previsão', format='.0f'),
+                         alt.Tooltip('ic_inferior:Q', title='Mínimo (95%)', format='.0f'),
+                         alt.Tooltip('ic_superior:Q', title='Máximo (95%)', format='.0f')]))
+        camadas.append(alt.Chart(hist).mark_point(color=ui.TINTA, filled=True, size=50, stroke='white', strokeWidth=2).encode(
+            x='semana_inicio:T', y='unidades:Q', opacity=alt.condition(perto, alt.value(1), alt.value(0)),
+            tooltip=[alt.Tooltip('semana_inicio:T', title='Semana de', format='%d/%m/%Y'),
+                     alt.Tooltip('unidades:Q', title='Vendidas')]).add_params(perto))
+        st.altair_chart(ui.grafico(alt.layer(*camadas), 260), width='stretch')
+    with dir_, st.container(key='cartao-alertas', height='stretch'):
+        st.subheader('Alertas ativos', anchor=False)
+        al = consulta(P, """SELECT tipo, sku AS artigo, coalesce(detalhe->>'local', local) AS local,
+                                   CASE WHEN tipo = 'risco_rutura' THEN CASE WHEN (detalhe->>'stock')::int = 0 THEN 'esgotado'
+                                        ELSE round(valor) || ' dias' END END AS cobertura,
+                                   acao, to_char(aberto_em, 'DD/MM HH24:MI') AS desde
                             FROM gold.vw_mart_inventario_alertas WHERE estado = 'aberto' AND (clube = %s OR clube = 'Não aplicável')
                             ORDER BY tipo, aberto_em DESC""", (clube,))
-        tabela_alertas(al)
+        st.html(ui.lista_alertas(al.to_dict('records')))
 
-    esq, dir_ = st.columns(2)
-    with esq:
-        st.subheader('Recomendações de compra (2 a 4 semanas)')
-        rec = consulta(P, """SELECT sku AS "Artigo", prevista AS "Previsto", stock_rede AS "Stock", recomendado AS "Recomendado",
-                                    lotes AS "Lotes", bloqueado FROM gold.vw_mart_inventario_recomendacoes
+    esq, dir_ = st.columns([1.35, 1])
+    with esq, st.container(key='cartao-recomendacoes', height='stretch'):
+        st.subheader('Recomendações de compra (2 a 4 semanas)', anchor=False)
+        rec = consulta(P, """SELECT sku AS artigo, prevista AS previsto, stock_rede AS stock, recomendado, lotes, bloqueado
+                             FROM gold.vw_mart_inventario_recomendacoes
                              WHERE clube = %s AND modalidade = %s ORDER BY recomendado DESC, sku""", (clube, modalidade))
         if not rec.empty and rec['bloqueado'].any():
-            st.warning('A partir de 1 de abril, as recomendações de camisolas da época corrente ficam bloqueadas (RF23).')
-        st.dataframe(rec.drop(columns='bloqueado'), hide_index=True, width='stretch')
+            st.html('<div class="aviso-banda">A partir de 1 de abril, as recomendações de camisolas da época corrente '
+                    'ficam bloqueadas (RF23).</div>')
+        st.html(ui.tabela_recomendacoes(rec.to_dict('records')))
         # RF28: exportação das necessidades para o fornecedor
         todas = consulta(P, """SELECT sku, clube, modalidade, recomendado AS quantidade, lotes FROM gold.vw_mart_inventario_recomendacoes
                                WHERE recomendado > 0 ORDER BY clube, sku""")
-        e1, e2 = st.columns(2)
-        e1.download_button('Exportar necessidades (CSV)', todas.to_csv(index=False).encode('utf-8'),
-                           'necessidades_camisa10.csv', 'text/csv')
-        e2.download_button('Exportar necessidades (JSON)', todas.to_json(orient='records', force_ascii=False).encode('utf-8'),
-                           'necessidades_camisa10.json', 'application/json')
-    with dir_:
-        st.subheader('Stock por local')
+        with st.container(horizontal=True, key='exportar'):
+            st.download_button('Exportar necessidades (CSV)', todas.to_csv(index=False).encode('utf-8'),
+                               'necessidades_camisa10.csv', 'text/csv', icon=':material/download:')
+            st.download_button('Exportar necessidades (JSON)', todas.to_json(orient='records', force_ascii=False).encode('utf-8'),
+                               'necessidades_camisa10.json', 'application/json', icon=':material/download:')
+            st.caption(f'{len(todas)} artigos com compra recomendada, todos os clubes')
+    with dir_, st.container(key='cartao-stock', height='stretch'):
+        st.subheader('Stock por local', anchor=False)
         artigos = consulta(P, """SELECT DISTINCT sku FROM gold.vw_mart_inventario WHERE clube = %s AND modalidade = %s
                                  AND tipo = 'camisola' AND epoca = (SELECT epoca FROM gold.vw_mart_inventario WHERE data = gold.data_ref() LIMIT 1)
                                  AND (%s = 'Todos' OR tamanho = %s) ORDER BY 1""", (clube, modalidade, tamanho, tamanho))
         sku = st.selectbox('Artigo', ['Todos'] + artigos['sku'].tolist())
         if sku == 'Todos':
-            df = consulta(P, """SELECT local AS "Local", sum(stock_disponivel) AS "Unidades",
-                                       count(*) FILTER (WHERE stock_disponivel = 0) || ' de ' || count(*) AS "Esgotados agora"
+            df = consulta(P, """SELECT local, canal = 'armazem' AS armazem, sum(stock_disponivel) AS unidades,
+                                       count(*) FILTER (WHERE stock_disponivel = 0) AS esgotados, count(*) AS artigos
                                 FROM gold.vw_mart_inventario WHERE clube = %s AND modalidade = %s AND tipo = 'camisola'
                                 AND data = gold.data_ref()
                                 AND epoca = (SELECT epoca FROM gold.vw_mart_inventario WHERE data = gold.data_ref() LIMIT 1)
                                 AND (%s = 'Todos' OR tamanho = %s) AND (%s = 'Todos' OR local = %s)
-                                GROUP BY 1 ORDER BY 1""", (clube, modalidade, tamanho, tamanho, local, local))
+                                GROUP BY 1, 2 ORDER BY 2 DESC, 1""", (clube, modalidade, tamanho, tamanho, local, local))
+            linhas = [{'local': r.local, 'armazem': r.armazem, 'unidades': int(r.unidades or 0),
+                       'nota': f'{r.esgotados} de {r.artigos} artigos esgotados' if r.esgotados else 'nenhum artigo esgotado',
+                       'mau': bool(r.esgotados)} for r in df.itertuples()]
         else:
-            df = consulta(P, """SELECT local AS "Local", max(stock_disponivel) FILTER (WHERE data = gold.data_ref()) AS "Unidades",
-                                       CASE WHEN max(stock_disponivel) FILTER (WHERE data = gold.data_ref()) = 0
-                                            THEN 'Sim' ELSE 'Não' END AS "Esgotado agora",
-                                       sum(horas_sem_stock) FILTER (WHERE data > gold.data_ref() - 7) AS "Horas sem stock (7 dias)"
-                                FROM gold.vw_mart_inventario WHERE sku = %s AND data > gold.data_ref() - 7 GROUP BY 1 ORDER BY 1""", (sku,))
-        if not df.empty:
-            graf = alt.Chart(df).mark_bar(color=AZUL).encode(x=alt.X('Unidades:Q'), y=alt.Y('Local:N', sort=None, title=None))
-            st.altair_chart(graf, width='stretch')
-        st.dataframe(df, hide_index=True, width='stretch')
+            df = consulta(P, """SELECT local, bool_or(canal = 'armazem') AS armazem,
+                                       max(stock_disponivel) FILTER (WHERE data = gold.data_ref()) AS unidades,
+                                       sum(horas_sem_stock) FILTER (WHERE data > gold.data_ref() - 7) AS horas
+                                FROM gold.vw_mart_inventario WHERE sku = %s AND data > gold.data_ref() - 7
+                                GROUP BY 1 ORDER BY 2 DESC, 1""", (sku,))
+            linhas = []
+            for r in df.itertuples():
+                u, h = int(r.unidades or 0), int(r.horas or 0)
+                nota = ', '.join(x for x in ('esgotado agora' if u == 0 else '', f'{h} h sem stock em 7 dias' if h else '') if x)
+                linhas.append({'local': r.local, 'armazem': r.armazem, 'unidades': u, 'nota': nota, 'mau': u == 0})
+        st.html(ui.barras_locais(linhas))
 
 
 # ---------------------------------------------------------------- marketing
@@ -292,8 +313,12 @@ def painel_marketing():
 # ---------------------------------------------------------------- executivo
 def painel_executivo():
     P = 'executivo'
-    st.title('Painel Executivo (semanal)')
+    cab, ref = st.columns([1, 1], vertical_alignment='bottom')
+    cab.title('Painel Executivo')
     ex = consulta(P, "SELECT * FROM gold.vw_mart_executivo")
+    if ex.empty:
+        st.info('Ainda não há vendas carregadas no Data Warehouse.')
+        return
     semanas = sorted(ex['semana_inicio'].unique())
     ultima = semanas[-2] if len(semanas) > 1 else semanas[-1]      # última semana completa
     sem = ex[ex['semana_inicio'] == ultima]
@@ -302,75 +327,118 @@ def painel_executivo():
     margem = sem['margem'].sum() / max(sem['volume_negocios'].sum(), 1)
     rut = float(sem['taxa_rutura'].dropna().iloc[0]) if sem['taxa_rutura'].notna().any() else 0
     mod = consulta(P, "SELECT modelo, escolhido, avg(wape) AS wape FROM gold.vw_mart_executivo_modelos GROUP BY 1, 2")
-    w_esc = mod[mod['escolhido']]['wape'].mean()
-    w_ref = mod[mod['modelo'] == 'referencia']['wape'].mean()
+    w_esc = float(mod.loc[mod['escolhido'].astype(bool), 'wape'].mean()) if not mod.empty else None
+    w_ref = float(mod.loc[mod['modelo'] == 'referencia', 'wape'].mean()) if not mod.empty else None
+    fim = pd.Timestamp(ultima) + pd.Timedelta(days=6)
+    ref.html(f'<div class="secao" style="justify-content:flex-end"><span>Semana de {pd.Timestamp(ultima):%d/%m} a '
+             f'{fim:%d/%m/%Y}, a última completa</span></div>')
+
     k = st.columns(4)
-    k[0].metric('Volume de negócios', f'{vn:,.0f} €'.replace(',', ' '), f'{(vn / vn0 - 1):+.0%} face à semana homóloga' if vn0 else None)
-    k[1].metric('Margem bruta', f'{margem:.1%}')
-    k[2].metric('Taxa de rutura', f'{rut:.1%}', help='Percentagem das horas em que os artigos estiveram esgotados nas lojas físicas')
-    k[3].metric('WAPE das previsões', f'{w_esc:.0%}', f'referência sazonal: {w_ref:.0%}', delta_color='off')
-    st.caption(f'Semana de {pd.Timestamp(ultima):%d/%m/%Y}.')
-    esq, dir_ = st.columns(2)
-    with esq:
-        st.subheader('Volume de negócios por canal e país (última semana)')
-        g = sem.groupby(['pais', 'canal'], as_index=False)['volume_negocios'].sum()
-        g['canal'] = g['canal'].map({'online': 'online', 'fisica': 'lojas físicas'}).fillna(g['canal'])
-        st.altair_chart(alt.Chart(g).mark_bar().encode(
-            y=alt.Y('pais:N', sort='-x', title=None), x=alt.X('volume_negocios:Q', title='€'),
-            color=alt.Color('canal:N', scale=alt.Scale(domain=['online', 'lojas físicas'], range=[AZUL, CINZA]))),
-            width='stretch')
-    with dir_:
-        st.subheader('Progresso das metas do projeto')
+    with k[0], st.container(key='cartao-kpi-vn', height='stretch'):
+        st.html(ui.tile('Volume de negócios', ui.euros(vn),
+                        ui.variacao(vn / vn0 - 1, True, 'face à semana homóloga') if vn0 else '',
+                        '' if vn0 else 'Sem dados da semana homóloga.'))
+    with k[1], st.container(key='cartao-kpi-margem', height='stretch'):
+        st.html(ui.tile('Margem bruta', f'{margem:.1%}'.replace('.', ','), '',
+                        f'{ui.euros(sem["margem"].sum())} sobre o volume de negócios'))
+    with k[2], st.container(key='cartao-kpi-rutura', height='stretch'):
+        st.html(ui.tile('Taxa de rutura', f'{rut:.1%}'.replace('.', ','), '',
+                        'Percentagem das horas em que os artigos estiveram esgotados nas lojas físicas'))
+    with k[3], st.container(key='cartao-kpi-wape', height='stretch'):
+        if w_esc is None or w_esc != w_esc:
+            st.html(ui.tile('WAPE das previsões', '—', '', 'A avaliação dos modelos ainda não correu.'))
+        else:
+            st.html(ui.tile('WAPE das previsões', ui.pct(w_esc),
+                            ui.etiqueta('ok', '✓', 'abaixo da referência') if w_esc < w_ref else
+                            ui.etiqueta('critico', '!', 'acima da referência'),
+                            f'Modelo de referência sazonal: {ui.pct(w_ref)}'))
+
+    esq, dir_ = st.columns([1.3, 1])
+    with esq, st.container(key='cartao-destaque-paises', height='stretch'):
+        st.subheader('Volume de negócios por canal e país (última semana)', anchor=False)
+        g = sem.groupby(['pais', 'canal'])['volume_negocios'].sum().unstack(fill_value=0)
+        st.html(ui.barras_paises([{'pais': p, 'fisica': float(r.get('fisica', 0)), 'online': float(r.get('online', 0))}
+                                  for p, r in g.iterrows()]))
+        st.caption('Online: encomendas entregues nesse país. Lojas físicas: vendas nas lojas desse país.')
+    with dir_, st.container(key='cartao-metas', height='stretch'):
+        st.subheader('Progresso das metas do projeto', anchor=False)
+        itens = []
         epocas = ex.groupby('epoca')['taxa_rutura'].mean()
         if len(epocas) >= 2:
             atual, ant = epocas.iloc[-1], epocas.iloc[-2]
-            st.write(f'**Taxa de rutura face à época anterior:** {atual:.1%} contra {ant:.1%} ({(atual / ant - 1):+.0%})')
+            itens.append({'nome': 'Taxa de rutura face à época anterior',
+                          'valor': f'{atual:.1%} em {epocas.index[-1]} contra {ant:.1%} em {epocas.index[-2]}'.replace('.', ','),
+                          'alvo': 'Meta: recuperar 30% da procura perdida por rutura (medida pela descida da taxa)',
+                          'etiqueta': ui.variacao(atual / ant - 1, False)})
         dead = consulta(P, "SELECT * FROM gold.vw_mart_executivo_deadstock ORDER BY epoca")
         if len(dead) >= 2:
-            st.write(f'**Camisolas por vender no fecho da época:** {int(dead["por_vender"].iloc[-1])} em '
-                     f'{dead["epoca"].iloc[-1]}, contra {int(dead["por_vender"].iloc[-2])} em {dead["epoca"].iloc[-2]} (meta: −35%)')
-        st.write(f'**WAPE das previsões:** {w_esc:.0%} contra {w_ref:.0%} do modelo de referência '
-                 f'({"cumprido" if w_esc < w_ref else "não cumprido"})')
+            d1, d0 = int(dead['por_vender'].iloc[-1]), int(dead['por_vender'].iloc[-2])
+            var = d1 / d0 - 1
+            itens.append({'nome': 'Camisolas por vender no fecho da época',
+                          'valor': f'{ui.inteiro(d1)} em {dead["epoca"].iloc[-1]} contra {ui.inteiro(d0)} em {dead["epoca"].iloc[-2]} ({ui.pct(var, sinal=True)})',
+                          'alvo': 'Meta: −35% face à época anterior',
+                          'etiqueta': ui.etiqueta('ok', '✓', 'cumprida') if var <= -0.35 else ui.etiqueta('critico', '!', 'por cumprir')})
+        if w_esc is not None and w_esc == w_esc:
+            itens.append({'nome': 'WAPE das previsões',
+                          'valor': f'{ui.pct(w_esc)} contra {ui.pct(w_ref)} do modelo de referência',
+                          'alvo': 'Meta: WAPE inferior ao do modelo de referência sazonal',
+                          'etiqueta': ui.etiqueta('ok', '✓', 'cumprida') if w_esc < w_ref else ui.etiqueta('critico', '!', 'por cumprir')})
+        st.html(ui.metas(itens))
         st.caption('O retorno do investimento em publicidade (meta: +20%) é acompanhado nas plataformas de anúncios.')
         tr = ex.groupby('semana_inicio', as_index=False)['taxa_rutura'].mean().tail(52)
-        st.altair_chart(alt.Chart(tr, title='Taxa de rutura semanal (últimas 52 semanas)').mark_line(color=AZUL).encode(
-            x=alt.X('semana_inicio:T', title=None, axis=EIXO_MES),
-            y=alt.Y('taxa_rutura:Q', title=None, axis=alt.Axis(format='%'))).properties(height=200), width='stretch')
+        tr['semana_inicio'] = pd.to_datetime(tr['semana_inicio'])
+        st.html('<div class="mini-titulo">Taxa de rutura semanal (últimas 52 semanas)</div>')
+        perto = alt.selection_point(nearest=True, on='pointerover', fields=['semana_inicio'], empty=False, clear='pointerout')
+        base = alt.Chart(tr).encode(x=alt.X('semana_inicio:T', title=None, axis=EIXO_MES),
+                                    y=alt.Y('taxa_rutura:Q', title=None, axis=alt.Axis(format='%')))
+        st.altair_chart(ui.grafico(
+            base.mark_area(color=ui.AZUL, opacity=0.08, interpolate='monotone')
+            + base.mark_line(color=ui.AZUL, strokeWidth=2, interpolate='monotone')
+            + base.mark_point(color=ui.AZUL, filled=True, size=50, stroke='white', strokeWidth=2).encode(
+                opacity=alt.condition(perto, alt.value(1), alt.value(0)),
+                tooltip=[alt.Tooltip('semana_inicio:T', title='Semana de', format='%d/%m/%Y'),
+                         alt.Tooltip('taxa_rutura:Q', title='Taxa de rutura', format='.1%')]).add_params(perto), 170),
+            width='stretch')
 
 
 # ---------------------------------------------------------------- loja
 def painel_loja(loja_id):
     P = 'loja'
     nome = consulta(P, "SELECT DISTINCT local FROM gold.vw_mart_loja WHERE loja_id = %s", (loja_id,))['local'].iloc[0]
-    st.title(nome)
-    termo = st.text_input('Pesquisar por clube, jogador ou SKU', 'Machado')
-    t0 = time.perf_counter()
-    df = consulta(P, """SELECT clube, equipamento, modalidade, jogador, sku, tamanho, loja_id, local, canal, stock
-                        FROM gold.vw_mart_loja WHERE tipo = 'camisola' AND epoca = (SELECT max(epoca) FROM gold.vw_mart_loja)
-                        AND (clube ILIKE %(t)s OR jogador ILIKE %(t)s OR sku ILIKE %(t)s)""", {'t': f'%{termo}%'})
-    dt = time.perf_counter() - t0
-    if df.empty:
-        st.info('Nenhuma camisola encontrada.')
-    else:
-        aqui = df[df['loja_id'] == loja_id].set_index('sku')['stock']
-        arm = df[df['canal'] == 'armazem'].set_index('sku')['stock']
-        outras = df[(df['loja_id'] != loja_id) & (df['canal'] == 'fisica') & (df['stock'] > 0)]
-        outras = outras.assign(t=outras['local'].str.replace('Loja de ', '').str.replace('Loja do ', '') + ' ' + outras['stock'].astype(str))
-        outras = outras.groupby('sku')['t'].apply(lambda s: ' · '.join(s.head(2)) + (f' · +{len(s) - 2} lojas' if len(s) > 2 else ''))
-        base = df.drop_duplicates('sku').set_index('sku')
-        res = pd.DataFrame({'Artigo': base['clube'] + ' · ' + base['equipamento'] + ' · ' +
-                                      base['jogador'].fillna('neutra'),
-                            'Tamanho': base['tamanho'], 'Esta loja': aqui, 'Outras lojas': outras, 'Armazém': arm})
-        res = res.fillna({'Outras lojas': '—', 'Esta loja': 0, 'Armazém': 0}).astype({'Esta loja': int, 'Armazém': int}).sort_values(['Artigo', 'Tamanho'])
-        st.dataframe(res, hide_index=True, width='stretch')
-    st.caption(f'Consulta em {dt * 1000:.0f} ms. Stock do fim do dia anterior menos as vendas de hoje; não inclui as entradas '
-               'de mercadoria do próprio dia.')
-    st.subheader('Material de estampagem')
-    mat = consulta(P, """SELECT sku AS "Material", stock_atual AS "Esta loja", stock_armazem AS "Armazém",
-                                ponto_encomenda AS "Ponto de encomenda",
-                                CASE WHEN stock_atual < ponto_encomenda THEN 'Abaixo do ponto' ELSE 'OK' END AS "Estado"
-                         FROM gold.vw_mart_loja_estampagem WHERE loja = %s ORDER BY 1""", (nome,))
-    st.dataframe(mat, hide_index=True, width='stretch')
+    cab, ref = st.columns([1, 1], vertical_alignment='bottom')
+    cab.title(nome)
+    ref.html('<div class="secao" style="justify-content:flex-end"><span>Stock do fim do dia anterior menos as vendas de hoje</span></div>')
+    with st.container(key='pesquisa'):
+        termo = st.text_input('Pesquisar por clube, jogador ou SKU', 'Machado', placeholder='Ex.: Machado, FC Lagares, FCL-27-P')
+    esq, dir_ = st.columns([1.6, 1])
+    with esq, st.container(key='cartao-destaque-camisolas', height='stretch'):
+        st.subheader('Camisolas disponíveis', anchor=False)
+        t0 = time.perf_counter()
+        df = consulta(P, """SELECT clube, equipamento, modalidade, jogador, sku, tamanho, loja_id, local, canal, stock
+                            FROM gold.vw_mart_loja WHERE tipo = 'camisola' AND epoca = (SELECT max(epoca) FROM gold.vw_mart_loja)
+                            AND (clube ILIKE %(t)s OR jogador ILIKE %(t)s OR sku ILIKE %(t)s)""", {'t': f'%{termo}%'})
+        dt = time.perf_counter() - t0
+        linhas = []
+        if not df.empty:
+            aqui = df[df['loja_id'] == loja_id].set_index('sku')['stock']
+            arm = df[df['canal'] == 'armazem'].set_index('sku')['stock']
+            outras = df[(df['loja_id'] != loja_id) & (df['canal'] == 'fisica') & (df['stock'] > 0)]
+            outras = outras.assign(t=outras['local'].str.replace('Loja de ', '').str.replace('Loja do ', '') + ' ' + outras['stock'].astype(str))
+            outras = outras.groupby('sku')['t'].apply(lambda s: ', '.join(s.head(2)) + (f' e mais {len(s) - 2} lojas' if len(s) > 2 else ''))
+            base = df.drop_duplicates('sku').set_index('sku')
+            ordem = {'S': 0, 'M': 1, 'L': 2, 'XL': 3}
+            for sku, b in sorted(base.iterrows(), key=lambda x: (x[1]['clube'], x[1]['equipamento'], str(x[1]['jogador']),
+                                                                  ordem.get(x[1]['tamanho'], 9))):
+                linhas.append({'artigo': f"{b['clube']}, {b['equipamento']}, {b['jogador'] if pd.notna(b['jogador']) else 'neutra'}",
+                               'tamanho': b['tamanho'], 'aqui': int(aqui.get(sku, 0) or 0),
+                               'outras': outras.get(sku, '—'), 'armazem': int(arm.get(sku, 0) or 0)})
+        st.html(ui.tabela_disponibilidade(linhas))
+        st.caption(f'Consulta em {dt * 1000:.0f} ms. Não inclui as entradas de mercadoria do próprio dia.')
+    with dir_, st.container(key='cartao-estampagem', height='stretch'):
+        st.subheader('Material de estampagem', anchor=False)
+        mat = consulta(P, """SELECT sku, stock_atual AS aqui, stock_armazem AS armazem, ponto_encomenda AS ponto
+                             FROM gold.vw_mart_loja_estampagem WHERE loja = %s ORDER BY 1""", (nome,))
+        st.html(ui.material_estampagem([{k: (int(v) if k != 'sku' else v) for k, v in r.items()} for r in mat.to_dict('records')]))
 
 
 # ---------------------------------------------------------------- login e navegação
