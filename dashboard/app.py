@@ -12,6 +12,7 @@ import time
 # o `streamlit run dashboard/app.py` só põe a pasta dashboard/ no sys.path; junta a raiz do
 # projeto para se poder importar o pacote `comum`
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # ui.py (estilos e componentes)
 
 import altair as alt
 import pandas as pd
@@ -21,8 +22,10 @@ import streamlit_authenticator as stauth
 import yaml
 
 from comum import config
+import ui
 
-st.set_page_config(page_title='Camisa10', page_icon='⚽', layout='wide')
+st.set_page_config(page_title='Camisa10', page_icon='⚽', layout='wide', initial_sidebar_state='collapsed')
+ui.estilo()
 # eixos de datas em português (o Vega-Lite usa os nomes dos meses em inglês)
 EIXO_MES = alt.Axis(tickCount="month",labelExpr="['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][month(datum.value)]"
                               " + (month(datum.value) == 0 ? ' ' + year(datum.value) : '')")
@@ -35,7 +38,11 @@ with open(os.path.join(os.path.dirname(__file__), 'utilizadores.yaml'), encoding
 @st.cache_resource
 def ligacao(perfil):
     p = CONF['perfis'][perfil]
-    return psycopg2.connect(config.dsn_dw(p['utilizador_bd'], p['palavra_passe_bd']))
+    con = psycopg2.connect(config.dsn_dw(p['utilizador_bd'], p['palavra_passe_bd']))
+    # sem autocommit, cada SELECT deixava a ligação "idle in transaction" e os bloqueios de leitura
+    # impediam o REFRESH MATERIALIZED VIEW do ciclo horário (e as consultas seguintes ficavam em espera)
+    con.set_session(readonly=True, autocommit=True)
+    return con
 
 
 def consulta(perfil, sql, params=None):
@@ -156,80 +163,130 @@ def painel_inventario():
 
 
 # ---------------------------------------------------------------- marketing
+def ligas_marketing(P):
+    """Ligas disponíveis na vw_mart_marketing; None se a vista ainda não tiver a coluna liga."""
+    tem = consulta(P, """SELECT 1 FROM information_schema.columns WHERE table_schema = 'gold'
+                         AND table_name = 'vw_mart_marketing' AND column_name = 'liga'""")
+    if tem.empty:
+        return None
+    return consulta(P, "SELECT DISTINCT liga FROM gold.vw_mart_marketing WHERE liga IS NOT NULL ORDER BY 1")['liga'].tolist()
+
+
 def painel_marketing():
     P = 'marketing'
-    st.title('Marketing e Tendências')
-    c1, c2 = st.columns(2)
-    horas = c1.radio('Período', [24, 48], horizontal=True, format_func=lambda h: f'últimas {h} h')
-    nivel = c2.radio('Nível', ['Clubes', 'Jogadores'], horizontal=True)
-    esq, dir_ = st.columns(2)
-    with esq:
-        st.subheader(f'Maior aceleração (últimas {horas} h)')
+    ligas = ligas_marketing(P)
+    cab, filtros = st.columns([1, 1.15], vertical_alignment='bottom')
+    with cab:
+        st.title('Marketing e Tendências')
+        ref = cab.empty()
+    with filtros.container(horizontal=True, horizontal_alignment='right', key='filtros'):
+        horas = st.segmented_control('Período', [24, 48], default=24, required=True, format_func=lambda h: f'{h} h')
+        liga = st.selectbox('Liga', ['Todas'] + ligas, width=190) if ligas is not None else 'Todas'
+        nivel = st.segmented_control('Nível', ['Clubes', 'Jogadores'], default='Clubes', required=True)
+    jogadores = nivel == 'Jogadores'
+    f_liga = '' if liga == 'Todas' else 'AND liga = %(liga)s'
+    f_nivel = 'AND jogador IS NOT NULL' if jogadores else ''
+    prm = {'liga': liga}
+
+    esq, dir_ = st.columns([1.75, 1])
+    with esq, st.container(key='cartao-destaque-aceleracao', height='stretch'):
+        st.subheader(f'Maior aceleração (últimas {horas} h)', anchor=False)
+        # índice composto face à média dos 7 dias anteriores, para uma janela com a mesma duração
         rank = consulta(P, f"""
             WITH ref AS (SELECT max(data_hora) AS fim FROM gold.vw_mart_marketing WHERE indice_google_trends IS NOT NULL),
-            x AS (SELECT {'clube' if nivel == 'Clubes' else "jogador || ' (' || clube || ')'"} AS nome,
+            x AS (SELECT clube, {'jogador' if jogadores else 'NULL::text'} AS jogador,
                          data_hora >= (SELECT fim FROM ref) - interval '{horas - 1} hours' AS atual,
                          pesquisas, visualizacoes + adicoes_carrinho AS navegacao, mencoes_positivas
                   FROM gold.vw_mart_marketing WHERE data_hora > (SELECT fim FROM ref) - interval '{horas} hours' - interval '7 days'
-                  AND data_hora <= (SELECT fim FROM ref) {'' if nivel == 'Clubes' else 'AND jogador IS NOT NULL'}),
-            a AS (SELECT nome, sum(pesquisas) FILTER (WHERE atual) p1, sum(pesquisas) FILTER (WHERE NOT atual) / 7.0 p0,
-                         sum(navegacao) FILTER (WHERE atual) n1, sum(navegacao) FILTER (WHERE NOT atual) / 7.0 n0,
-                         sum(mencoes_positivas) FILTER (WHERE atual) m1, sum(mencoes_positivas) FILTER (WHERE NOT atual) / 7.0 m0
-                  FROM x GROUP BY 1)
-            SELECT nome AS "Clube ou jogador",
-                   round(100 * (0.5 * (p1 / greatest(p0, 1) - 1) + 0.3 * (n1 / greatest(n0, 1) - 1) + 0.2 * (m1 / greatest(m0, 1) - 1))) AS "Índice (%)",
-                   CASE greatest(0.5 * (p1 / greatest(p0, 1) - 1), 0.3 * (n1 / greatest(n0, 1) - 1), 0.2 * (m1 / greatest(m0, 1) - 1))
-                        WHEN 0.5 * (p1 / greatest(p0, 1) - 1) THEN 'Pesquisas' WHEN 0.3 * (n1 / greatest(n0, 1) - 1) THEN 'Visualizações'
-                        ELSE 'Menções' END AS "Sinal principal"
-            FROM a ORDER BY 2 DESC NULLS LAST LIMIT 8""")
+                  AND data_hora <= (SELECT fim FROM ref) {f_nivel} {f_liga}),
+            a AS (SELECT clube, jogador, sum(pesquisas) FILTER (WHERE atual) p1, sum(pesquisas) FILTER (WHERE NOT atual) / {7 * 24 / horas} p0,
+                         sum(navegacao) FILTER (WHERE atual) n1, sum(navegacao) FILTER (WHERE NOT atual) / {7 * 24 / horas} n0,
+                         sum(mencoes_positivas) FILTER (WHERE atual) m1, sum(mencoes_positivas) FILTER (WHERE NOT atual) / {7 * 24 / horas} m0
+                  FROM x GROUP BY 1, 2),
+            c AS (SELECT *, 0.5 * (p1 / greatest(p0, 1) - 1) AS cp, 0.3 * (n1 / greatest(n0, 1) - 1) AS cn,
+                         0.2 * (m1 / greatest(m0, 1) - 1) AS cm FROM a)
+            SELECT clube, jogador, round(100 * (cp + cn + cm)) AS indice,
+                   CASE greatest(cp, cn, cm) WHEN cp THEN 'Pesquisas' WHEN cn THEN 'Visualizações' ELSE 'Menções' END AS sinal,
+                   p1, p0, n1, n0, m1, m0, (SELECT fim FROM ref) AS fim
+            FROM c ORDER BY indice DESC NULLS LAST LIMIT 8""", prm)
         al = consulta(P, """SELECT coalesce(jogador || ' (' || clube || ')', clube) AS nome, tipo FROM gold.vw_mart_marketing_alertas
                             WHERE estado = 'aberto' AND tipo IN ('oportunidade', 'interesse_negativo')""")
-        rank['Alerta'] = rank['Clube ou jogador'].map(dict(zip(al['nome'], al['tipo']))).fillna('—')
-        st.dataframe(rank, hide_index=True, width='stretch')
+        alertas = dict(zip(al['nome'], al['tipo']))
+        linhas = []
+        for r in rank.dropna(subset=['indice']).itertuples():
+            chave = f'{r.jogador} ({r.clube})' if jogadores else r.clube
+            linhas.append({'nome': r.jogador if jogadores else r.clube, 'sub': r.clube if jogadores else '',
+                           'indice': float(r.indice), 'sinal': r.sinal, 'alerta': alertas.get(chave),
+                           'dica': [('Pesquisas', f'{ui.inteiro(r.p1 or 0)} (média {ui.inteiro(r.p0 or 0)})'),
+                                    ('Visualizações e carrinho', f'{ui.inteiro(r.n1 or 0)} (média {ui.inteiro(r.n0 or 0)})'),
+                                    ('Menções positivas', f'{ui.inteiro(r.m1 or 0)} (média {ui.inteiro(r.m0 or 0)})')]})
+        st.html(ui.colunas_aceleracao(linhas))
         st.caption('Índice = 50% pesquisas + 30% visualizações e carrinho + 20% menções positivas, face à média dos 7 dias '
                    'anteriores. Os alertas usam a mesma hora dos 7 dias anteriores e um mínimo de 20 eventos na hora.')
-    with dir_:
-        st.subheader('Sentimento das menções e opiniões (7 dias)')
-        sent = consulta(P, f"""SELECT {'clube' if nivel == 'Clubes' else 'jogador'} AS nome,
+        if not rank.empty and pd.notna(rank['fim'].iloc[0]):
+            ref.html(f'<div class="secao"><span>Dados até {ui.data_hora(pd.Timestamp(rank["fim"].iloc[0]))}, '
+                     f'atualizados de hora a hora</span></div>')
+    with dir_, st.container(key='cartao-sentimento', height='stretch'):
+        st.subheader('Sentimento das menções e opiniões (7 dias)', anchor=False)
+        sent = consulta(P, f"""SELECT {'jogador' if jogadores else 'clube'} AS nome,
+                                      {"string_agg(DISTINCT clube, ', ')" if jogadores else "''"} AS sub,
                                       sum(mencoes_positivas + opinioes_positivas) AS positivo,
                                       sum(mencoes_neutras + opinioes_neutras) AS neutro,
                                       sum(mencoes_negativas + opinioes_negativas) AS negativo
                                FROM gold.vw_mart_marketing WHERE data_hora > (SELECT max(data_hora) FROM gold.vw_mart_marketing) - interval '7 days'
-                               {'' if nivel == 'Clubes' else 'AND jogador IS NOT NULL'} GROUP BY 1""")
-        longo = sent.melt('nome', var_name='sentimento', value_name='n')
-        graf = alt.Chart(longo).mark_bar().encode(
-            y=alt.Y('nome:N', title=None), x=alt.X('n:Q', stack='normalize', title='Proporção', axis=alt.Axis(format='%')),
-            color=alt.Color('sentimento:N', scale=alt.Scale(domain=['positivo', 'neutro', 'negativo'],
-                                                            range=[VERDE, '#B8C0CC', VERMELHO])))
-        st.altair_chart(graf, width='stretch')
+                               {f_nivel} {f_liga} GROUP BY 1""", prm)
+        st.html(ui.barras_sentimento([{'nome': r.nome, 'sub': r.sub, 'positivo': int(r.positivo or 0),
+                                       'neutro': int(r.neutro or 0), 'negativo': int(r.negativo or 0)}
+                                      for r in sent.itertuples()]))
 
-    esq, dir_ = st.columns(2)
-    clubes = consulta(P, "SELECT DISTINCT clube FROM gold.vw_mart_marketing WHERE clube NOT IN ('Desconhecido', 'Não aplicável') ORDER BY 1")['clube'].tolist()
-    with esq:
-        st.subheader('Google Trends e pesquisas no site')
-        clube = st.selectbox('Clube', clubes)
-        gt = consulta(P, """SELECT data AS dia, avg(indice_google_trends) FILTER (WHERE jogador IS NULL) AS "Google Trends",
-                                   sum(pesquisas) AS "Pesquisas no site"
-                            FROM gold.vw_mart_marketing WHERE clube = %s GROUP BY 1 ORDER BY 1""", (clube,))
-        longo = gt.melt('dia', var_name='sinal', value_name='valor')
-        longo['valor'] = longo.groupby('sinal')['valor'].transform(lambda v: 100 * v / max(v.max(), 1))
-        st.altair_chart(alt.Chart(longo).mark_line().encode(
-            x=alt.X('dia:T', title=None, axis=alt.Axis(format='%d/%m')), y=alt.Y('valor:Q', title='Índice (máximo = 100)'),
-            color=alt.Color('sinal:N', scale=alt.Scale(range=[LARANJA, AZUL]))), width='stretch')
-        ant = consulta(P, """SELECT sinal AS "Sinal", coalesce(antecedencia_dias || CASE WHEN antecedencia_dias = 1 THEN ' dia' ELSE ' dias' END, 'sem antecedência significativa') AS "Antecedência (RF16)",
-                                    correlacao AS "Correlação" FROM gold.vw_mart_marketing_antecedencia WHERE clube = %s""", (clube,))
-        st.dataframe(ant, hide_index=True, width='stretch')
-    with dir_:
-        st.subheader('Funil de conversão (últimos 7 dias)')
+    clubes = consulta(P, f"""SELECT DISTINCT clube FROM gold.vw_mart_marketing
+                             WHERE clube NOT IN ('Desconhecido', 'Não aplicável') {f_liga} ORDER BY 1""", prm)['clube'].tolist()
+    if not clubes:
+        st.info('Não há clubes com dados nesta liga.')
+        return
+    with st.container(horizontal=True, vertical_alignment='bottom', key='filtro-clube'):
+        st.html(ui.secao('Por clube', 'conversão, pesquisas e antecedência dos sinais'), width='content')
+        clube = st.segmented_control('Clube', clubes, default=clubes[0], required=True, label_visibility='collapsed')
+
+    c1, c2, c3 = st.columns([1, 1.35, 0.9])
+    with c1, st.container(key='cartao-funil', height='stretch'):
+        st.subheader('Funil de conversão (últimos 7 dias)', anchor=False)
         fun = consulta(P, """SELECT sum(visualizacoes) AS v, sum(adicoes_carrinho) AS a, sum(abandonos_carrinho) AS b
                              FROM gold.vw_mart_marketing WHERE clube = %s
                              AND data_hora > (SELECT max(data_hora) FROM gold.vw_mart_marketing) - interval '7 days'""", (clube,))
         v, a, b = [int(x or 0) for x in fun.iloc[0]]
-        df = pd.DataFrame({'Etapa': ['Visualizações', 'Adições ao carrinho', 'Abandonos'], 'Eventos': [v, a, b],
-                           'Taxa': ['', f'{a / max(v, 1):.0%} das visualizações', f'{b / max(a, 1):.0%} das adições']})
-        st.altair_chart(alt.Chart(df).mark_bar(color=AZUL).encode(x='Eventos:Q', y=alt.Y('Etapa:N', sort=None, title=None)),
-                        width='stretch')
-        st.dataframe(df, hide_index=True, width='stretch')
+        st.html(ui.funil(v, a, b))
+    with c2, st.container(key='cartao-trends', height='stretch'):
+        st.subheader('Google Trends e pesquisas no site', anchor=False)
+        gt = consulta(P, """SELECT data AS dia, avg(indice_google_trends) FILTER (WHERE jogador IS NULL) AS "Google Trends",
+                                   sum(pesquisas) AS "Pesquisas no site"
+                            FROM gold.vw_mart_marketing WHERE clube = %s GROUP BY 1 ORDER BY 1""", (clube,))
+        gt['dia'] = pd.to_datetime(gt['dia'])
+        series = [('Google Trends', ui.LARANJA), ('Pesquisas no site', ui.AZUL)]
+        st.html(ui.legenda_linhas(series, 'cada série com o seu máximo = 100'))
+        longo = gt.melt('dia', var_name='sinal', value_name='valor')
+        longo['indice'] = longo.groupby('sinal')['valor'].transform(lambda s: 100 * s / max(s.max(), 1))
+        largo = gt.assign(**{'Google Trends': gt['Google Trends'].round(0)})
+        perto = alt.selection_point(nearest=True, on='pointerover', fields=['dia'], empty=False, clear='pointerout')
+        base = alt.Chart(longo).encode(
+            x=alt.X('dia:T', title=None, axis=alt.Axis(format='%d/%m', tickCount=6)),
+            y=alt.Y('indice:Q', title=None, scale=alt.Scale(domain=[0, 100])),
+            color=alt.Color('sinal:N', scale=alt.Scale(domain=[n for n, _ in series], range=[c for _, c in series])))
+        linhas_g = base.mark_line(strokeWidth=2, interpolate='monotone')
+        pontos = base.mark_point(filled=True, size=60, stroke='white', strokeWidth=2, opacity=1).encode(
+            opacity=alt.condition(perto, alt.value(1), alt.value(0)))
+        regua = alt.Chart(largo).mark_rule(color='#C9CED6').encode(
+            x='dia:T', tooltip=[alt.Tooltip('dia:T', title='Dia', format='%d/%m/%Y'),
+                                alt.Tooltip('Google Trends:Q', title='Google Trends (0 a 100)'),
+                                alt.Tooltip('Pesquisas no site:Q', title='Pesquisas no site')],
+            opacity=alt.condition(perto, alt.value(1), alt.value(0))).add_params(perto)
+        st.altair_chart(ui.grafico(regua + linhas_g + pontos, 230), width='stretch')
+    with c3, st.container(key='cartao-antecedencia', height='stretch'):
+        ant = consulta(P, "SELECT sinal, antecedencia_dias, correlacao FROM gold.vw_mart_marketing_antecedencia WHERE clube = %s",
+                       (clube,))
+        st.html(ui.cartao_antecedencia(clube, [
+            {'sinal': r.sinal, 'dias': None if pd.isna(r.antecedencia_dias) else int(r.antecedencia_dias),
+             'correlacao': None if pd.isna(r.correlacao) else float(r.correlacao)} for r in ant.itertuples()]))
 
 
 # ---------------------------------------------------------------- executivo
@@ -323,10 +380,11 @@ auth.login(location='main', fields={'Form name': 'Camisa10 · Entrar', 'Username
 if st.session_state.get('authentication_status'):
     utilizador = st.session_state['username']
     perfil = CONF['credentials']['usernames'][utilizador]['perfil']
-    with st.sidebar:
-        st.write(f"**{st.session_state['name']}**")
-        st.caption(CONF['perfis'][perfil]['descricao'])
-        auth.logout('Sair', 'sidebar')
+    with st.container(horizontal=True, vertical_alignment='center', key='topo'):
+        st.html(ui.marca(), width='content')
+        st.space('stretch')
+        st.html(ui.pessoa(st.session_state['name'], CONF['perfis'][perfil]['descricao']), width='content')
+        auth.logout('Sair', 'main')
     st.session_state['tempos'] = []
     t0 = time.perf_counter()
     if perfil == 'inventario':
@@ -337,7 +395,7 @@ if st.session_state.get('authentication_status'):
         painel_executivo()
     else:
         painel_loja(CONF['credentials']['usernames'][utilizador].get('loja_id', 1))
-    with st.sidebar:
+    with st.container(key='rodape'):
         st.caption(f'Painel carregado em {time.perf_counter() - t0:.2f} s ({len(st.session_state["tempos"])} consultas)')
 elif st.session_state.get('authentication_status') is False:
     st.error('Utilizador ou palavra-passe incorretos.')

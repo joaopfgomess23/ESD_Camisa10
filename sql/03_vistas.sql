@@ -221,7 +221,8 @@ CREATE OR REPLACE VIEW gold.vw_mart_marketing AS           -- interesse horário
 SELECT d.data, h.hora, (d.data + make_interval(hours => h.hora))::timestamp AS data_hora, c.nome AS clube,
        CASE WHEN f.jogador_sk > 0 THEN j.nome END AS jogador, j.jogador_id, f.pesquisas, f.visualizacoes,
        f.adicoes_carrinho, f.abandonos_carrinho, f.mencoes_positivas, f.mencoes_neutras, f.mencoes_negativas,
-       f.opinioes_positivas, f.opinioes_neutras, f.opinioes_negativas, f.indice_google_trends
+       f.opinioes_positivas, f.opinioes_neutras, f.opinioes_negativas, f.indice_google_trends,
+       c.liga                                                -- filtro por liga do painel (7.4.2)
 FROM gold.fact_interesse_procura f JOIN gold.dim_data d USING (data_sk) JOIN gold.dim_hora h USING (hora_sk)
 JOIN gold.dim_clube c USING (clube_sk) JOIN gold.dim_jogador j USING (jogador_sk)
 WHERE d.data >= gold.data_ref() - 30;

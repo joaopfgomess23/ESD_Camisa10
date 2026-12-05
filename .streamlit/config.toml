@@ -1,2 +1,9 @@
 [theme]
 base = "light"
+primaryColor = "#2456E6"
+backgroundColor = "#ECEEF2"
+secondaryBackgroundColor = "#F4F5F8"
+textColor = "#15171B"
+borderColor = "#DFE2E8"
+baseRadius = "0.75rem"
+font = "Geist:https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap"
