@@ -283,6 +283,10 @@ CSS = """
 .st-key-pesquisa [data-testid="stTextInputRootElement"], .st-key-pesquisa [data-baseweb="input"] { border-radius: 999px; background: #fff; border: 1px solid var(--linha);
                                           box-shadow: 0 12px 30px -24px rgba(30,50,110,.45); }
 .st-key-pesquisa [data-testid="stWidgetLabel"] p { font-size: 0.85rem; }
+/* a lista de camisolas ocupa a altura que sobra no cartão (o cartão acompanha o do material de estampagem) */
+.st-key-cartao-destaque-camisolas [data-testid="stElementContainer"]:has(.tabela-caixa) { flex: 1 1 0; min-height: 320px; }
+.st-key-cartao-destaque-camisolas [data-testid="stHtml"]:has(.tabela-caixa) { height: 100%%; }
+.st-key-cartao-destaque-camisolas .tabela-caixa { max-height: none; height: 100%%; }
 .disp { display: inline-flex; min-width: 2.2rem; justify-content: center; padding: 2px 8px; border-radius: 999px;
         font-weight: 600; font-variant-numeric: tabular-nums; }
 .disp.sim { background: #E3F5E6; color: var(--bom); }
