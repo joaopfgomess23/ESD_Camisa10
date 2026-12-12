@@ -21,6 +21,7 @@ GRANT SELECT ON gold.vw_mart_inventario, gold.vw_mart_inventario_previsoes, gold
       TO perfil_inventario;
 GRANT SELECT ON gold.vw_mart_marketing, gold.vw_mart_marketing_alertas, gold.vw_mart_marketing_antecedencia
       TO perfil_marketing;
-GRANT SELECT ON gold.vw_mart_executivo, gold.vw_mart_executivo_modelos, gold.vw_mart_executivo_deadstock
+GRANT SELECT ON gold.vw_mart_executivo, gold.vw_mart_executivo_modelos, gold.vw_mart_executivo_deadstock,
+                gold.vw_mart_executivo_rutura_diaria
       TO perfil_executivo;
 GRANT SELECT ON gold.vw_mart_loja, gold.vw_mart_loja_estampagem TO perfil_loja;

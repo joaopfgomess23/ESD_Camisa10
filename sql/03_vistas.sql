@@ -257,6 +257,12 @@ SELECT p.epoca, sum(f.stock_disponivel) AS por_vender
 FROM gold.fact_inventario f JOIN gold.dim_data d USING (data_sk) JOIN gold.dim_produto p USING (produto_sk)
 WHERE p.tipo = 'camisola' AND d.data = (left(p.epoca, 4)::int + 1 || '-05-31')::date GROUP BY 1;
 
+CREATE OR REPLACE VIEW gold.vw_mart_executivo_rutura_diaria AS  -- rutura por dia, para comparar períodos homólogos
+SELECT d.data, d.epoca, sum(f.horas_sem_stock) AS horas_sem_stock, count(*) AS pares  -- pares artigo-loja
+FROM gold.fact_inventario f JOIN gold.dim_data d USING (data_sk) JOIN gold.dim_produto p USING (produto_sk)
+JOIN gold.dim_loja l USING (loja_sk)
+WHERE p.tipo = 'camisola' AND p.epoca = d.epoca AND l.canal = 'fisica' GROUP BY 1, 2;
+
 CREATE OR REPLACE VIEW gold.vw_mart_loja AS                 -- disponibilidade ao balcão
 SELECT p.sku, c.nome AS clube, p.equipamento, p.modalidade, p.tamanho, p.tipo,
        CASE WHEN s.jogador_sk > 0 THEN j.nome END AS jogador, p.epoca, l.loja_id, l.nome AS local, l.canal, s.stock
