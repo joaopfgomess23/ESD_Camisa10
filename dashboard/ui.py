@@ -313,6 +313,11 @@ CSS = """
                                 padding: 0.35rem 1.4rem; }
 [data-testid="stForm"] button p { color: #fff; }
 
+/* indicadores do painel executivo: 4 numa linha em ecrãs largos, 2 × 2 em ecrãs médios */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .st-key-kpis [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
+  .st-key-kpis [data-testid="stColumn"] { flex: 1 1 calc(50%% - 1rem) !important; min-width: calc(50%% - 1rem) !important; }
+}
 @media (max-width: 760px) {
   .acel { grid-template-columns: repeat(var(--n), minmax(96px, 1fr)); overflow-x: auto; padding-bottom: 6px; }
 }

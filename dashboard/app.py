@@ -129,8 +129,16 @@ def painel_inventario():
                                    CASE WHEN tipo = 'risco_rutura' THEN CASE WHEN (detalhe->>'stock')::int = 0 THEN 'esgotado'
                                         ELSE round(valor) || ' dias' END END AS cobertura,
                                    acao, to_char(aberto_em, 'DD/MM HH24:MI') AS desde
-                            FROM gold.vw_mart_inventario_alertas WHERE estado = 'aberto' AND (clube = %s OR clube = 'Não aplicável')
-                            ORDER BY tipo, aberto_em DESC""", (clube,))
+                            FROM gold.vw_mart_inventario_alertas a
+                            -- modalidade e tamanho do artigo do alerta; os alertas sem artigo (material de estampagem,
+                            -- situação extraordinária do clube) não têm modalidade e aparecem sempre
+                            LEFT JOIN (SELECT DISTINCT sku, modalidade, tamanho FROM gold.vw_mart_inventario
+                                       WHERE data = gold.data_ref()) p USING (sku)
+                            WHERE estado = 'aberto' AND (clube = %s OR clube = 'Não aplicável')
+                              AND (p.modalidade IS NULL OR p.modalidade = %s)
+                              AND (%s = 'Todos' OR p.tamanho IS NULL OR p.tamanho = %s)
+                              AND (%s = 'Todos' OR coalesce(detalhe->>'local', local) IS NULL OR coalesce(detalhe->>'local', local) = %s)
+                            ORDER BY tipo, aberto_em DESC""", (clube, modalidade, tamanho, tamanho, local, local))
         st.html(ui.lista_alertas(al.to_dict('records')))
 
     esq, dir_ = st.columns([1.35, 1])
@@ -380,7 +388,8 @@ def painel_executivo():
     ref.html(f'<div class="secao" style="justify-content:flex-end"><span>Semana de {pd.Timestamp(ultima):%d/%m} a '
              f'{fim:%d/%m/%Y}, a última completa</span></div>')
 
-    k = st.columns(4)
+    with st.container(key='kpis'):        # em ecrãs médios os 4 indicadores passam a 2 × 2 (ui.py)
+        k = st.columns(4)
     with k[0], st.container(key='cartao-kpi-vn', height='stretch'):
         st.html(ui.tile('Volume de negócios', ui.euros(vn),
                         ui.variacao(vn / vn0 - 1, True, 'face à semana homóloga') if vn0 else '',
